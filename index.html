@@ -324,8 +324,12 @@ const SPINE_DRAW_AFTER = {
 const SPINE_STRAIGHT_ALPHA = {
 };
 
-const app = new PIXI.Application({ backgroundAlpha: 0, resizeTo: document.querySelector("main"), antialias: true });
+// 画布必须按屏幕物理像素渲染：PIXI 默认 resolution=1，在 125% 缩放的屏幕上整张画布
+// 会被浏览器再放大 1.25 倍，画面细节和模型边缘一律发虚（预览器整体「虚边」的根源之一）。
+const APP_RES = Math.min(window.devicePixelRatio || 1, 2);
+const app = new PIXI.Application({ backgroundAlpha: 0, resizeTo: document.querySelector("main"), antialias: true, resolution: APP_RES, autoDensity: true });
 document.getElementById("stage").appendChild(app.view);
+document.getElementById("stage").dataset.res = String(APP_RES);
 
 // 有些环境（后台标签、内嵌浏览器）会暂停 requestAnimationFrame，导致模型加载完却不显示。
 // 这里记录 ticker 的最后活动时间，超过 800ms 没动静就用定时器兜底重绘。
@@ -655,7 +659,15 @@ async function loadSpineModel(name) {
 
 // ---------- 动态立绘（Spine 4.3）：用官方 spine-webgl 4.3 渲染到离屏 canvas，
 // 再把 canvas 当成 PIXI 纹理挂进舞台，这样缩放 / 拖拽 / 居中 / 动作列表都沿用原有逻辑 ----------
-const SPINE43_PX = 1100;   // 离屏渲染最长边；越大越清晰，每帧纹理上传也越贵
+const SPINE43_PX = 1400;   // 初始猜测值：加载后按模型实际屏幕尺寸重算（见 syncResolution）
+const S43_MIN_PX = 480;    // 离屏 canvas 最长边下限
+const S43_MAX_PX = 2400;   // 上限，再大每帧整张纹理上传太贵
+// 4.3 这批贴图在打包时已经真预乘，离屏 canvas 里画出来的也是预乘结果，
+// 所以 PIXI 上传必须「原样上传 + 预乘混合」= UNPACK。
+// 若设成 PMA，浏览器/驱动会再乘一次 alpha（premultiply 二次），暗部发灰、细线糊掉；
+// 若设成 NO_PREMULTIPLY，边缘又会发白发虚。
+const S43_ALPHA_MODE = PIXI.ALPHA_MODES.UNPACK;
+const S43_CANVAS_PMA = true;   // 离屏 canvas 声明为预乘，和上面的 UNPACK 配套
 
 function loadSpine43Model(name, pack) {
   return new Promise((resolve, reject) => {
@@ -683,8 +695,12 @@ function loadSpine43Model(name, pack) {
 
 function buildSpine43(name, pack, imgs) {
   const glCanvas = document.createElement("canvas");
-  const gl = glCanvas.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: true, preserveDrawingBuffer: true });
+  // 优先 WebGL2：只有它允许非 2 次幂贴图生成 mipmap（4.3 的图集多为 4096×3536 这种尺寸）
+  const glOpts = { alpha: true, premultipliedAlpha: S43_CANVAS_PMA, antialias: true, preserveDrawingBuffer: true };
+  const gl = glCanvas.getContext("webgl2", glOpts) || glCanvas.getContext("webgl", glOpts);
   if (!gl) throw new Error("当前浏览器不支持 WebGL，无法显示 4.3 动态立绘");
+  const isGL2 = typeof WebGL2RenderingContext !== "undefined" && gl instanceof WebGL2RenderingContext;
+  const isPot = v => (v & (v - 1)) === 0;
 
   let atlasText = pack.atlas;
   if (SPINE_STRAIGHT_ALPHA[name]) atlasText = atlasText.replace(/^\s*pma:\s*true\s*$/gm, "pma: false");
@@ -694,7 +710,28 @@ function buildSpine43(name, pack, imgs) {
   atlas.pages.forEach(pg => {
     const im = imgs[pg.name];
     if (!im) { missing.push(pg.name); return; }
-    pg.setTexture(new spine.GLTexture(gl, im));
+    // 关键：这批贴图在打包时已经做过真预乘，所以第三个参数 pma 必须是 true，
+    // 否则 GLTexture 上传时会让浏览器再乘一次 alpha（UNPACK_PREMULTIPLY_ALPHA_WEBGL），
+    // 半透明暗部会被压成灰色污迹、睫毛/发丝这类细线发灰发糊。
+    // 第四个参数开 mipmap：4096 的图集在屏幕上只画到 1000 多像素，没 mipmap 的线性采样
+    // 会把边缘抖成锯齿虚线、整体发虚。
+    const useMip = (!new URLSearchParams(location.search).has("nomip")) && (isGL2 || (isPot(im.width) && isPot(im.height)));
+    let tex43;
+    try { tex43 = new spine.GLTexture(gl, im, true, useMip); }
+    catch (e) { tex43 = new spine.GLTexture(gl, im); }
+    // 各向异性过滤：图集缩到屏幕尺寸时，斜向的细发丝/睫毛/蕾丝在普通三线性下会被
+    // 采成一段段的虚线（看起来像打马赛克）。开 4× 各向异性后这些斜线能连起来。
+    try {
+      if (useMip) {
+        const extAn = gl.getExtension("EXT_texture_filter_anisotropic") || gl.getExtension("WEBKIT_EXT_texture_filter_anisotropic");
+        if (extAn && tex43.texture) {
+          const maxAn = gl.getParameter(extAn.MAX_TEXTURE_MAX_ANISOTROPY_EXT) || 1;
+          gl.bindTexture(gl.TEXTURE_2D, tex43.texture);
+          gl.texParameterf(gl.TEXTURE_2D, extAn.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(4, maxAn));
+        }
+      }
+    } catch (e) {}
+    pg.setTexture(tex43);
   });
   if (missing.length) throw new Error("动态立绘缺少贴图：" + missing.join("、"));
 
@@ -705,9 +742,10 @@ function buildSpine43(name, pack, imgs) {
 
   const W = skelData.width || 1000, H = skelData.height || 1000;
   const ox = skelData.x || 0, oy = skelData.y || 0;
-  const k = SPINE43_PX / Math.max(W, H);
-  glCanvas.width = Math.max(64, Math.round(W * k));
-  glCanvas.height = Math.max(64, Math.round(H * k));
+  const maxSide = Math.max(W, H);
+  let kRes = SPINE43_PX / maxSide;   // 离屏 canvas 像素 / 模型单位
+  glCanvas.width = Math.max(64, Math.round(W * kRes));
+  glCanvas.height = Math.max(64, Math.round(H * kRes));
 
   const scene = new spine.SceneRenderer(glCanvas, gl, false);
   scene.camera.position.set(ox + W / 2, oy + H / 2, 0);
@@ -715,11 +753,35 @@ function buildSpine43(name, pack, imgs) {
   scene.camera.viewportHeight = H;
 
   const tex = PIXI.Texture.from(glCanvas);
-  try { tex.baseTexture.alphaMode = PIXI.ALPHA_MODES.PMA; } catch (e) {}
+  try { tex.baseTexture.alphaMode = S43_ALPHA_MODE; } catch (e) {}
   try { tex.baseTexture.scaleMode = PIXI.SCALE_MODES.LINEAR; } catch (e) {}
   const sprite = new PIXI.Sprite(tex);
   sprite.width = W;
   sprite.height = H;
+
+  // 离屏 canvas 分辨率跟着「模型在屏幕上的实际物理像素」走：1 贴图像素 = 1 屏幕物理像素。
+  // 固定 1800 时模型只显示到 ~950 CSS px（×1.25 = ~1200 物理像素），等于把 1800 缩到 1200 采样，
+  // 线性过滤又没有 mipmap，边缘就会糊、细节发虚——这才是「虚边」的主因。
+  function syncResolution() {
+    const res = app.renderer.resolution || 1;
+    // holder 直接挂在 app.stage 下（stage 不缩放），holder.scale 就是「CSS 像素 / 模型单位」，
+    // 只随滚轮缩放和「适应画布」变化，和贴图尺寸无关，所以不会形成反馈；
+    // 也不用 worldTransform，避免后台标签里 PIXI 不渲染时拿到过期矩阵。
+    const perUnit = Math.abs(holder.scale.x) * res;   // 模型单位 → 屏幕物理像素
+    if (!(perUnit > 0) || !isFinite(perUnit)) return;
+    const k = Math.max(S43_MIN_PX / maxSide, Math.min(S43_MAX_PX / maxSide, perUnit));
+    if (Math.abs(k / kRes - 1) < 0.10) return;   // 10% 以内不折腾（一级滚轮 ≈6%，不会每次都重建画布）
+    kRes = k;
+    const nw = Math.max(64, Math.round(W * k));
+    const nh = Math.max(64, Math.round(H * k));
+    if (nw === glCanvas.width && nh === glCanvas.height) return;
+    glCanvas.width = nw;
+    glCanvas.height = nh;
+    try { tex.baseTexture.setSize(nw, nh, 1); } catch (e) {}
+    sprite.width = W;    // 贴图尺寸变了，重设回模型单位，防止模型被放大/缩小
+    sprite.height = H;
+    try { document.getElementById("stage").dataset.s43 = nw + "x" + nh; } catch (e) {}
+  }
 
   const holder = new PIXI.Container();
   holder.addChild(sprite);
@@ -737,6 +799,7 @@ function buildSpine43(name, pack, imgs) {
       state.update(dt);
       state.apply(skel);
       skel.updateWorldTransform(spine.Physics.update);
+      syncResolution();
       gl.viewport(0, 0, glCanvas.width, glCanvas.height);
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
@@ -760,6 +823,14 @@ function buildSpine43(name, pack, imgs) {
   holder.state = state;
   holder.spineData = skelData;
   holder._spine43 = { glCanvas, gl, tex, atlas, scene };
+  // 调试：控制台/自动化里看离屏分辨率是否和屏幕像素对上
+  window.__s43dbg = () => ({
+    canvas: [glCanvas.width, glCanvas.height], kRes,
+    wt: sprite.worldTransform.a, res: app.renderer.resolution,
+    screen: [app.screen.width, app.screen.height],
+    tex: [tex.baseTexture.width, tex.baseTexture.height],
+    displayCss: W * (Math.abs(sprite.worldTransform.a) / kRes)
+  });
   holder.destroy43 = function () {
     running = false;
     try { clearInterval(tickTimer); } catch (e) {}
@@ -1174,13 +1245,13 @@ document.getElementById("centerView").addEventListener("click", () => {
   if (!current) return;
   if (currentKind === "spine") {
     const b = current._bounds || { x: 0, y: 0, width: 1, height: 1 };
-    current.x = (app.renderer.width - b.width * current.scale.x) / 2 - b.x * current.scale.x;
-    current.y = (app.renderer.height - b.height * current.scale.y) / 2 - b.y * current.scale.y;
+    current.x = (app.screen.width - b.width * current.scale.x) / 2 - b.x * current.scale.x;
+    current.y = (app.screen.height - b.height * current.scale.y) / 2 - b.y * current.scale.y;
     return;
   }
   const iw = current.internalModel.width, ih = current.internalModel.height;
-  current.x = (app.renderer.width - iw * current.scale.x) / 2;
-  current.y = (app.renderer.height - ih * current.scale.y) / 2;
+  current.x = (app.screen.width - iw * current.scale.x) / 2;
+  current.y = (app.screen.height - ih * current.scale.y) / 2;
 });
 document.getElementById("resetView").addEventListener("click", () => {
   if (!current) return;
@@ -1212,7 +1283,7 @@ async function loadModel(name, srcIdx = 0) {
       app.stage.addChild(model);
 
       const fit = () => {
-        const w = app.renderer.width, h = app.renderer.height;
+        const w = app.screen.width, h = app.screen.height;
         const iw = model.internalModel.width || 1, ih = model.internalModel.height || 1;
         const s = Math.min(w / iw, h / ih) * 0.7;
         model.scale.set(s);
@@ -1258,7 +1329,7 @@ async function loadSpineInto(name, seq) {
     app.stage.addChild(sp);
     const b = sp.getLocalBounds();
     const fit = () => {
-      const w = app.renderer.width, h = app.renderer.height;
+      const w = app.screen.width, h = app.screen.height;
       const s = Math.min(w / (b.width || 1), h / (b.height || 1)) * 0.9;
       sp.scale.set(s);
       sp.x = (w - b.width * s) / 2 - b.x * s;
@@ -1444,8 +1515,8 @@ tgHarmony.addEventListener("change", () => {
 function canvasPoint(e) {
   const r = app.view.getBoundingClientRect();
   return {
-    x: (e.clientX - r.left) * (app.renderer.width / r.width),
-    y: (e.clientY - r.top) * (app.renderer.height / r.height)
+    x: (e.clientX - r.left) * (app.screen.width / r.width),
+    y: (e.clientY - r.top) * (app.screen.height / r.height)
   };
 }
 
@@ -1736,7 +1807,7 @@ async function exportPng() {
 
   // 导出构图 = 预览视口：保持同样的宽高比、同样的模型缩放和位置，
   // 不再按模型自带画布（很多是正方形、而且带大量空白）出图。
-  const vw = app.renderer.width, vh = app.renderer.height;
+  const vw = app.screen.width, vh = app.screen.height;
   // 分辨率档位：按屏幕分辨率（16:9）算，保持预览宽高比，整张图放进该分辨率框内
   // 例如 4K = 3840×2160；竖图会自动换成 2160×3840 的框，不会拉变形
   const req = Number(exscaleEl.value) || 1;                                  // 原图 / 50% / 25%
@@ -1762,12 +1833,14 @@ async function exportPng() {
     if (e && e.name === "AbortError") { btn.disabled = false; return; }
   }
 
-  const oldW = app.renderer.width, oldH = app.renderer.height;
+  const oldW = app.screen.width, oldH = app.screen.height;
+  const oldRes = app.renderer.resolution;   // 导出时临时按 1:1 物理像素渲染，readPixels 才和 W×H 对齐
   const st = { x: model.x, y: model.y, s: model.scale.x, ax: isSpine ? 0 : model.anchor.x, ay: isSpine ? 0 : model.anchor.y };
   statusEl.textContent = " · 导出中… " + W + "×" + H;
   app.view.style.visibility = "hidden";   // 导出瞬间画布会变大，藏一下避免页面闪
   let blob = null;
   try {
+    app.renderer.resolution = 1;
     app.renderer.resize(W, H);
     // 按预览里的同一套变换放大 k 倍，模型与画幅的比例和页面完全一致
     if (!isSpine) model.anchor.set(st.ax, st.ay);
@@ -1825,6 +1898,7 @@ async function exportPng() {
     showErr("导出失败：" + (e && e.message ? e.message : e) +
       "\n可把倍率调到 50% 或 25% 再试（当前 " + W + "×" + H + "）。");
   } finally {
+    app.renderer.resolution = oldRes;
     app.renderer.resize(oldW, oldH);
     model.scale.set(st.s);
     if (!isSpine) model.anchor.set(st.ax, st.ay);
