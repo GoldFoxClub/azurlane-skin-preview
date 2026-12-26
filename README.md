@@ -1,6 +1,6 @@
 # 碧蓝航线 皮肤预览 / AzurLane Skin Preview
 
-[![Language](https://img.shields.io/badge/language-HTML%20%7C%20Python%20%7C%20PowerShell-2b7489)](index.html) [![Spine](https://img.shields.io/badge/Spine-3.8%20%7C%204.3-blueviolet)](#动态立绘spine按版本分流) [![License](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
+[![中文](https://img.shields.io/badge/%E4%B8%AD%E6%96%87-README-d73a4a)](#%E4%B8%AD%E6%96%87) [![English](https://img.shields.io/badge/English-README-0366d6)](#english)
 
 一个**纯本地、单页**的碧蓝航线皮肤预览器：双击 `index.html` 就能看 **Live2D** 和**动态立绘（Spine）**，不用装引擎、不用连游戏。支持搜索、动作/参数/部件面板、PNG 导出、打包 ZIP 交给 [l2d.su](https://l2d.su)。
 
