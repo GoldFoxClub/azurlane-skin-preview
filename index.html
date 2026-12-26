@@ -1,0 +1,2113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>碧蓝航线 皮肤预览</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; height: 100vh; display: flex; font-family: "Microsoft YaHei", system-ui, sans-serif; background: #0d1117; color: #e6edf3; overflow: hidden; }
+  aside { width: 292px; display: flex; flex-direction: column; border-right: 1px solid #21262d; background: #0b0f14; overflow-y: auto; }
+  header { padding: 14px 14px 10px; border-bottom: 1px solid #21262d; }
+  h1 { font-size: 15px; margin: 0 0 4px; font-weight: 600; letter-spacing: .5px; }
+  .sub { font-size: 11px; color: #7d8590; line-height: 1.55; }
+  #q { width: 100%; margin-top: 10px; padding: 7px 9px; border-radius: 6px; border: 1px solid #30363d; background: #161b22; color: #e6edf3; outline: none; font-size: 12px; }
+  #q:focus { border-color: #388bfd; }
+  .sync { margin-top: 8px; width: 100%; padding: 6px 8px; font-size: 11px; border-radius: 6px; border: 1px solid #30363d; background: #161b22; color: #9da7b3; cursor: pointer; }
+  .sync:hover { border-color: #388bfd; color: #79c0ff; }
+  #list { flex: 1 1 0; min-height: 110px; overflow-y: auto; padding: 6px; }
+  .item { padding: 5px 9px; font-size: 12px; border-radius: 5px; cursor: pointer; color: #c9d1d9; line-height: 1.35; }
+  .item .top { display: flex; align-items: baseline; gap: 6px; overflow: hidden; }
+  .item .top .nm { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .item .top .dt { flex: 0 0 auto; font-size: 10px; color: #6e7681; font-variant-numeric: tabular-nums; }
+  .item .top .loc { flex: 0 0 auto; font-size: 10px; line-height: 14px; padding: 0 4px; color: #3fb950; border: 1px solid #2ea04355; background: #2ea04318; border-radius: 3px; }
+  .item .top .loc.sp { color: #d2a8ff; border-color: #8957e555; background: #8957e518; }
+  .item .sub { font-size: 10px; color: #6e7681; margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .item:hover { background: #161b22; color: #e6edf3; }
+  .item.active { background: #1f6feb33; color: #79c0ff; }
+  .item.active .sub { color: #79c0ff99; }
+  main { flex: 1; position: relative; display: flex; align-items: center; justify-content: center;
+         background: radial-gradient(circle at 50% 42%, #1b2735 0%, #0d1117 62%, #05070a 100%); }
+  #stage { position: absolute; inset: 0; background-size: cover; background-position: center; background-repeat: no-repeat; }
+  #bar { position: absolute; left: 16px; top: 14px; font-size: 12px; color: #7d8590; pointer-events: none; }
+  #bar b { color: #e6edf3; font-weight: 600; }
+  #hint { position: absolute; right: 16px; bottom: 14px; font-size: 11px; color: #484f58; }
+  #err { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); max-width: 72%; font-size: 12px; color: #f85149; text-align: center; line-height: 1.7; display: none; white-space: pre-line; }
+  .opts { margin-top: 6px; display: flex; flex-direction: column; gap: 2px; }
+  .opt { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: #9da7b3; cursor: pointer; user-select: none; padding: 1px; }
+  .opt input { width: 30px; height: 16px; margin: 0; accent-color: #388bfd; cursor: pointer; }
+  .hitinfo { font-size: 11px; color: #6e7681; margin: 2px 0 8px; min-height: 14px; line-height: 1.4; }
+  .bgrow { display: flex; align-items: center; gap: 8px; margin: 6px 0 2px; }
+  .bgrow span { font-size: 12px; color: #9da7b3; white-space: nowrap; }
+  .bgrow select { flex: 1; min-width: 0; padding: 3px 6px; font-size: 11px; border-radius: 6px; border: 1px solid #30363d; background: #161b22; color: #9da7b3; cursor: pointer; }
+  .exp { display: flex; flex-direction: column; gap: 3px; margin: 3px 0; }
+  #export, #tol2dsu { width: 100%; padding: 4px 8px; font-size: 11px; white-space: nowrap; border-radius: 6px; border: 1px solid #30363d; background: #161b22; color: #9da7b3; cursor: pointer; }
+  #export:hover, #tol2dsu:hover { border-color: #388bfd; color: #79c0ff; }
+  #export:disabled, #tol2dsu:disabled { opacity: .5; cursor: default; }
+  .l2dsu-note { font-size: 10px; color: #6e7681; line-height: 1.5; margin-top: 4px; }
+  #toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(10px); max-width: 520px; padding: 10px 14px; border-radius: 8px; background: #1f6feb; color: #fff; font-size: 12px; line-height: 1.65; box-shadow: 0 8px 26px #0009; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 99; }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
+  #toast a { color: #fff; text-decoration: underline; }
+  #toast.err { background: #8b2c2c; }
+  #exscale { width: 100%; padding: 3px 6px; font-size: 11px; border-radius: 6px; border: 1px solid #30363d; background: #161b22; color: #9da7b3; cursor: pointer; }
+  .motions { border-top: 1px solid #21262d; padding: 7px 10px 8px; height: clamp(190px, 25vh, 300px); flex: 0 0 auto; display: flex; flex-direction: column; overflow: hidden; }
+  .motions[hidden] { display: none; }
+  .mtitle { font-size: 11px; color: #7d8590; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .mtabs { display: flex; gap: 2px; }
+  .mtab { padding: 2px 7px; font-size: 10px; border-radius: 4px; border: 1px solid transparent; background: transparent; color: #7d8590; cursor: pointer; }
+  .mtab:hover { color: #c9d1d9; }
+  .mtab.on { border-color: #30363d; background: #161b22; color: #79c0ff; }
+  .mpanel { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .mpanel[hidden] { display: none; }
+  #mfilter, #pfilter, #ptfilter { width: 100%; margin-bottom: 4px; padding: 4px 7px; font-size: 10px; border-radius: 5px; border: 1px solid #30363d; background: #161b22; color: #c9d1d9; outline: none; }
+  #mfilter:focus, #pfilter:focus, #ptfilter:focus { border-color: #388bfd; }
+  .rows { flex: 1; overflow-y: auto; min-height: 0; }
+  .prow { display: grid; grid-template-columns: 1fr 34px 40px; gap: 4px; align-items: center; padding: 2px 0; border-bottom: 1px solid #161b22; }
+  .prow .pname { font-size: 10px; color: #9da7b3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .prow .pval { font-size: 10px; color: #6e7681; text-align: right; font-variant-numeric: tabular-nums; }
+  .prow .pctl { display: flex; gap: 2px; justify-content: flex-end; }
+  .prow .prst { width: 18px; height: 18px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: #6e7681; cursor: pointer; font-size: 11px; }
+  .prow .prst:hover { color: #79c0ff; background: #161b22; }
+  .prow .eye { color: #79c0ff; }
+  .prow input[type=range] { grid-column: 1 / -1; width: 100%; height: 10px; margin: 0; accent-color: #388bfd; }
+  .prow.off .pname { color: #484f58; text-decoration: line-through; }
+  .viewrow { display: flex; gap: 4px; align-items: center; margin-top: 5px; padding-top: 5px; border-top: 1px solid #21262d; font-size: 10px; color: #7d8590; }
+  .viewrow select { padding: 2px 4px; font-size: 10px; border-radius: 4px; border: 1px solid #30363d; background: #161b22; color: #9da7b3; }
+  .viewrow button { padding: 2px 5px; font-size: 10px; border-radius: 4px; border: 1px solid #30363d; background: #161b22; color: #9da7b3; cursor: pointer; }
+  .viewrow button:hover { border-color: #388bfd; color: #79c0ff; }
+  #mlist { overflow-y: auto; min-height: 0; }
+  .mgroup { font-size: 10px; color: #6e7681; margin: 6px 0 3px; letter-spacing: .3px; }
+  .mrow { display: flex; flex-wrap: wrap; gap: 4px; }
+  .mo { padding: 3px 7px; font-size: 11px; border-radius: 5px; border: 1px solid #30363d; background: #161b22; color: #9da7b3; cursor: pointer; max-width: 118px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mo:hover { border-color: #388bfd; color: #79c0ff; }
+  #empty { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); text-align: center; color: #6e7681; line-height: 2; pointer-events: none; }
+  #empty strong { display: block; font-size: 16px; color: #8b949e; font-weight: 500; margin-bottom: 6px; }
+  #empty span { font-size: 12px; }
+</style>
+</head>
+<body>
+<aside>
+  <header>
+    <h1>碧蓝航线 皮肤预览</h1>
+    <div class="sub">数据：GitHub 社区模型库（日服）+ 本地解包<br><span id="cnt">载入清单…</span><br>覆盖约至 2026-11 下旬，含 11/24 国服新皮（Live2D + 动态立绘，本地解包）</div>
+    <input id="q" placeholder="搜中文名 / 皮肤名 / 拼音 / 英文">
+    <div class="bgrow">
+      <span>排序</span>
+      <select id="sortsel" title="按皮肤上线时间排列，最新的在最上面">
+        <option value="date" selected>上新时间（新 → 旧）</option>
+        <option value="name">名称（拼音 A → Z）</option>
+      </select>
+    </div>
+    <button class="sync" id="sync">↻ 同步 GitHub 最新清单</button>
+    <div class="opts">
+      <label class="opt"><span>点击模型触发动作</span><input type="checkbox" id="tgClick"></label>
+      <label class="opt"><span>头部跟随鼠标</span><input type="checkbox" id="tgFollow"></label>
+      <label class="opt" title="动作播完后把参数恢复默认，避免雾气/变身效果一直留在画面上"><span>动作结束自动复位</span><input type="checkbox" id="tgReset" checked></label>
+      <label class="opt" id="harmonyRow" style="display:none" title="只对带「商城和谐」参数的皮肤显示；勾选后显示和谐雾气/遮挡"><span>和谐层</span><input type="checkbox" id="tgHarmony"></label>
+      <div class="exp">
+        <button id="export">⬇ 导出原图 PNG</button>
+        <select id="exscale" title="导出倍率">
+          <option value="1">原图</option>
+          <option value="0.5">50%</option>
+          <option value="0.25">25%</option>
+        </select>
+      </div>
+      <label class="opt"><span>导出时带上背景</span><input type="checkbox" id="exbg"></label>
+      <div class="bgrow">
+        <span>带背景最大</span>
+        <select id="exmax" title="按屏幕分辨率计算（竖图会自动换向），导出图保持预览比例并放进该分辨率以内">
+          <option value="3840" selected>4K（3840×2160）</option>
+          <option value="2560">2K（2560×1440）</option>
+          <option value="1920">1K（1920×1080）</option>
+        </select>
+      </div>
+      <div class="exp">
+        <button id="tol2dsu" title="把当前模型的全部文件打成 ZIP，拖进 l2d.su 即可用它的动作/交互预览">⧉ 打包 ZIP 交给 l2d.su</button>
+        <label class="opt"><span>打包后打开 l2d.su</span><input type="checkbox" id="l2dopen" checked></label>
+        <div class="l2dsu-note">l2d.su 的远程直链会把 PNG 贴图改写成 webp，因此改走它支持的 ZIP 导入；打包完把文件拖进 l2d.su 页面即可。</div>
+      </div>
+    </div>
+    <div class="bgrow">
+      <span>背景</span>
+      <select id="bgsel" title="给没有自带背景的动态皮肤垫一张碧蓝通用背景">
+        <optgroup label="基础">
+          <option value="grad" selected>深色渐变（默认）</option>
+          <option value="">无（透明）</option>
+        </optgroup>
+        <optgroup label="港口">
+          <option value="https://gh-proxy.com/https://raw.githubusercontent.com/JforPlay/data_for_toy/main/bg/bg_port_niuyue.webp">港口·纽约</option>
+          <option value="https://gh-proxy.com/https://raw.githubusercontent.com/JforPlay/data_for_toy/main/bg/bg_port_buleisite.webp">港口·布里斯托</option>
+          <option value="https://gh-proxy.com/https://raw.githubusercontent.com/JforPlay/data_for_toy/main/bg/bg_port_dakaer.webp">港口·达喀尔</option>
+          <option value="https://gh-proxy.com/https://raw.githubusercontent.com/JforPlay/data_for_toy/main/bg/bg_port_zhibuluotuo.webp">港口·直布罗陀</option>
+        </optgroup>
+        <optgroup label="中式">
+          <option value="https://gh-proxy.com/https://raw.githubusercontent.com/JforPlay/data_for_toy/main/bg/bg_church_cn.webp">中式庭院（夜）</option>
+          <option value="https://gh-proxy.com/https://raw.githubusercontent.com/JforPlay/data_for_toy/main/bg/bg_village_in.webp">中式古镇（近景）</option>
+          <option value="https://gh-proxy.com/https://raw.githubusercontent.com/JforPlay/data_for_toy/main/bg/bg_village_out.webp">中式古镇（全景）</option>
+        </optgroup>
+        <optgroup label="日式">
+          <option value="https://gh-proxy.com/https://raw.githubusercontent.com/JforPlay/data_for_toy/main/bg/bg_church_jp.webp">日式神社·樱</option>
+          <option value="https://gh-proxy.com/https://raw.githubusercontent.com/JforPlay/data_for_toy/main/bg/bg_amahara_1.webp">日式空中神殿</option>
+          <option value="https://gh-proxy.com/https://raw.githubusercontent.com/JforPlay/data_for_toy/main/bg/bg_story_room.webp">日式和室</option>
+          <option value="https://gh-proxy.com/https://raw.githubusercontent.com/JforPlay/data_for_toy/main/bg/bg_story_tiancheng7.webp">日式天守阁</option>
+        </optgroup>
+        <optgroup label="海岛 / 度假">
+          <option value="https://gh-proxy.com/https://raw.githubusercontent.com/JforPlay/data_for_toy/main/bg/bg_summerisland_map.webp">夏日海岛</option>
+          <option value="https://gh-proxy.com/https://raw.githubusercontent.com/JforPlay/data_for_toy/main/bg/bg_villaisland_1.webp">海岛度假村</option>
+          <option value="https://gh-proxy.com/https://raw.githubusercontent.com/JforPlay/data_for_toy/main/bg/bg_villaisland_2.webp">海岛沙滩（全景）</option>
+        </optgroup>
+        <optgroup label="夜海 / 星海">
+          <option value="https://gh-proxy.com/https://raw.githubusercontent.com/JforPlay/data_for_toy/main/bg/bg_night.webp">月夜港区</option>
+          <option value="https://gh-proxy.com/https://raw.githubusercontent.com/JforPlay/data_for_toy/main/bg/bg_battle_night.webp">夜航海域</option>
+          <option value="https://gh-proxy.com/https://raw.githubusercontent.com/JforPlay/data_for_toy/main/bg/bg_starsea_core_1.webp">星海核心</option>
+        </optgroup>
+      </select>
+    </div>
+    <div class="hitinfo" id="hitinfo">点击触发已关闭</div>
+  </header>
+  <div id="list"></div>
+  <section class="motions" id="motions" hidden>
+    <div class="mtitle">
+      <div class="mtabs">
+        <button class="mtab on" data-tab="motions">动作</button>
+        <button class="mtab" data-tab="params">参数</button>
+        <button class="mtab" data-tab="parts">部件</button>
+      </div>
+      <span id="mcnt"></span>
+    </div>
+    <div class="mpanel" id="mpanelMotions">
+      <input id="mfilter" placeholder="筛选动作…">
+      <div id="mlist"></div>
+    </div>
+    <div class="mpanel" id="mpanelParams" hidden>
+      <input id="pfilter" placeholder="筛选参数…">
+      <div id="plist" class="rows"></div>
+    </div>
+    <div class="mpanel" id="mpanelParts" hidden>
+      <input id="ptfilter" placeholder="筛选部件…">
+      <div id="ptlist" class="rows"></div>
+    </div>
+    <div class="viewrow">
+      <span>速度</span>
+      <select id="motionSpeed" title="动作播放速度">
+        <option value="0.25">0.25×</option>
+        <option value="0.5">0.5×</option>
+        <option value="1" selected>1×</option>
+        <option value="1.5">1.5×</option>
+        <option value="2">2×</option>
+      </select>
+      <button id="fitView" title="把模型缩放到适合画布">适应画布</button>
+      <button id="centerView" title="把模型放回画布中心">居中</button>
+      <button id="resetView" title="旋转、缩放、位置一起复位">重置视图</button>
+    </div>
+  </section>
+</aside>
+<main>
+  <div id="stage"></div>
+  <div id="bar"><b id="name">未选择模型</b><span id="status"></span></div>
+  <div id="err"></div>
+  <div id="empty"><strong>未选择模型</strong><span>左侧点一个名字开始预览<br>滚轮缩放 · 侧栏「动作」里手动播放</span></div>
+  <div id="hint">滚轮缩放 · 侧栏菜单手动播动作</div>
+</main>
+<div id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/pixi.js@6.5.10/dist/browser/pixi.min.js"></script>
+<script src="https://cubism.live2d.com/sdk-web/cubismcore/live2dcubismcore.min.js"></script>
+<script>
+// Core 5.1：能解析 moc3 v5（2026 年的新皮基本都是 v5，旧 Core 4.2 只会报 Unknown error）。
+// 官方 CDN 不可达时退回 jsDelivr 的 4.2，老模型还能用，v5 模型会重新报错。
+if (!window.Live2DCubismCore) {
+  document.write('<script src="https://cdn.jsdelivr.net/npm/live2dcubismcore@1.0.1/live2dcubismcore.min.js"><\/script>');
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/pixi-live2d-display@0.4.0/dist/cubism4.min.js"></script>
+<script src="pixi-spine-3.8.umd.js"></script>
+<script src="spine-webgl-4.3.min.js"></script>
+<script>
+// ---------- 数据源 ----------
+// 新库 bungaku-moe/AzurLaneLive2D：271 个在线模型（另有 1 个从国服客户端解包的本地模型），贴图/moc3 走 LFS，必须用 media 域名；
+// 旧库 Eikanya/Live2d-model：263 个，全部是普通文件，直接走 raw 镜像。
+const RAW_NEW = "https://gh-proxy.com/https://raw.githubusercontent.com/bungaku-moe/AzurLaneLive2D/main/Live2D/";
+const MEDIA_NEW = "https://media.githubusercontent.com/media/bungaku-moe/AzurLaneLive2D/main/Live2D/";
+const RAW_OLD = "https://gh-proxy.com/https://raw.githubusercontent.com/Eikanya/Live2d-model/master/"
+              + encodeURIComponent("碧蓝航线 Azue Lane") + "/" + encodeURIComponent("Azue Lane(JP)") + "/";
+
+const SOURCES = [
+  { id: "local", raw: "", media: null, lfs: false, local: true },
+  { id: "new", raw: RAW_NEW, media: MEDIA_NEW, lfs: true },
+  { id: "old", raw: RAW_OLD, media: null, lfs: false }
+];
+
+// 清单内嵌，双击 index.html 就能用；点“同步”会用 GitHub API 拉最新文件树。
+const RELEASE = {"ailunsamuna_3":"2024-02-29","abeikelongbi_3":"2021-08-19","abeikelongbi_3_hx":"2021-08-19","adaerbote_2":"2021-12-29","adaerbote_3":"2024-05-30","aerbien_3":"2024-02-06","aersasi_2":"2024-05-21","aersasi_3":"2025-09-19","aidang_2":"2017-09-08","aierdeliqi_4":"2018-12-27","aierdeliqi_5":"2019-10-31","aijier_2":"2022-05-26","aijier_3":"2023-01-18","aijier_3_hx":"2023-01-18","aijier_4":"2024-12-19","ailunsamuna_2":"2021-05-27","ailunsamuna_2_hx":"2021-05-27","aimierbeierding_2":"2018-07-26","aimierbeierding_3":"2020-05-21","aimierbeierding_3_hx":"2020-05-21","aimudeng_2":"2022-04-28","aimudeng_2_hx":"2022-04-28","aisaikesi_4":"2020-09-24","ankeleiqi_2":"2023-05-25","ankeleiqi_2_hx":"2023-05-25","ankeleiqi_3":"2024-02-06","ankeleiqi_4":"2025-08-14","anninvwang_2":"2025-10-23","antu_2":"2026-09-08","aogusite_4":"2026-05-28","baerdimo_5":"2020-09-24","baerdimo_6":"2022-09-29","baifeng_2":"2025-09-12","baifeng_3":"2026-09-17","bailong_3":"2023-09-14","baiyanjuren_4":"2026-04-17","banerwei_3":"2024-08-15","banrenma_2":"2018-08-30","beianpudunII_2":"2022-12-22","beierfasite_2":"2019-01-31","beikaluolaina_2":"2021-08-12","beikaluolaina_2_hx":"2021-08-12","beilaosenlin_2":"2025-08-14","benningdun_2":"2026-08-13","biaoqiang_3":"2018-08-15","bisimai_2":"2019-05-30","bisimai_2_hx":"2019-05-30","bisimai_4":"2024-12-19","bola_2":"2021-06-10","boyixi_2":"2021-05-27","bulaimodun_2":"2021-11-25","bulaimodun_4":"2021-02-04","bulaimodun_4_hx":"2021-02-04","bulaimodun_5":"2022-11-24","buleisite_2":"2022-12-22","buleisite_3":"2025-01-16","bunao_3":"2026-08-13","chaijun_3":"2021-02-04","chaijun_4":"2021-09-23","chaijun_4_hx":"2021-09-23","chaijun_5":"2024-05-30","chaijun_6":"2026-09-17","chicheng_5":"2022-01-27","chuixue_3":"2018-09-14","chuyue_2":"2023-09-14","dafeng_2":"2018-09-14","dafeng_2_hx":"2018-09-14","dafeng_3":"2022-07-28","dafeng_4":"2020-01-21","dafeng_6":"2023-05-25","dafeng_7":"2025-05-20","daofeng_4":"2021-09-16","daofeng_5":"2022-06-30","daofeng_5_hx":"2022-06-30","dewenjun_2":"2024-03-28","deyizhi_3":"2018-09-06","dujiaoshou_4":"2019-02-14","dujiaoshou_6":"2020-10-29","dulianglai_2":"2024-09-12","dunkeerke_2":"2018-07-26","edu_3":"2020-05-21","edu_3_hx":"2020-05-21","edu_4":"2021-09-16","feiteliedadi_3":"2024-08-15","feiteliedadi_4":"2026-02-12","feiteliekaer_3":"2025-05-29","feiteliekaer_4":"2026-09-08","fengyun_4":"2023-12-28","fulici_2":"2024-12-19","gangyishawa_3":"2026-07-23","gaoxiong_7":"2026-01-22","geliqiya_2":"2023-06-29","genaisennao_2":"2019-10-23","gezi_2":"2026-05-20","guandao_2":"2023-12-21","guandao_3":"2025-09-19","guanghui_7":"2024-06-27","guanghui_9":"2026-09-08","guangrong_3":"2021-02-04","hailunna_4":"2023-08-17","haiyinlixi_2":"2022-12-22","heitaizi_2":"2019-09-05","hemin_2":"2020-09-17","hemin_3":"2020-07-23","huangjiafangzhou_3":"2019-05-30","huonululu_3":"2018-10-11","huonululu_5":"2019-08-29","jialisuoniye_3":"2021-10-28","jialisuoniye_3_hx":"2021-10-28","jialisuoniye_4":"2021-02-04","jian_3":"2025-02-27","jianwu_2":"2025-01-16","jianye_2":"2020-09-17","jianye_2_hx":"2020-09-17","jianye_3":"2022-09-22","jianye_4":"2023-09-14","jiluofu_3":"2022-02-24","jinjiang_2":"2025-09-12","jinluhao_2":"2023-10-26","jinluhao_3":"2026-09-17","jinshi_2":"2025-12-25","jiuyun_2":"2022-09-15","junhe_4":"2021-12-23","junhe_5":"2019-12-26","junzhu_5":"2025-05-29","kalangshitade_2":"2022-02-24","kalvbudisi_2":"2022-01-27","kebensi_2":"2025-12-18","kelaimengsuo_2":"2023-08-17","kelifulan_3":"2018-09-14","kelifulan_8":"2023-12-21","kewei_4":"2024-04-25","kewei_6":"2025-05-29","kubo_2":"2020-03-19","kuersike_2":"2023-05-25","lafei_4":"2019-01-31","lafeier_2":"2025-02-27","lafeiII_3":"2023-12-21","Leigensibao_2":"2023-05-25","liekexingdunII_2":"2025-12-18","lingbo_10":"2020-09-24","linuo_3":"2021-08-12","linuo_3_hx":"2021-08-12","lisailiu_2":"2020-05-21","lisailiu_3":"2020-12-29","longfeng_2":"2019-12-26","longfeng_2_hx":"2019-12-26","longwu_2":"2024-01-30","luoen_4":"2022-06-01","luoma_2":"2022-07-28","lupuleixite_2":"2023-01-18","luyijiushi_2":"2020-09-24","luyijiushi_4":"2026-05-28","lvzuofu_2":"2022-04-28","maliluosi_3_doa":"2023-04-27","masaina_2":"2025-08-14","meikelunbao_2":"2025-12-25","meiyinci_3":"2025-01-23","mingji_2":"2026-03-26","mojiaduoer_2":"2024-05-21","mojiaduoer_3":"2025-03-27","mojiaduoer_4":"2026-05-20","nabulesi_2":"2024-12-26","nabulesi_3":"2026-11-19","naximofu_2":"2024-12-26","nengdai_2":"2019-12-26","nengdai_3":"2022-12-22","ninghai_4":"2019-10-31","ougen_5":"2021-11-11","ougen_6":"2022-05-26","ougen_6_hx":"2022-05-26","ougen_8":"2025-12-25","ouruola_4":"2020-02-13","pinghai_4":"2019-10-31","pinghai_6":"2020-05-28","pizibao_2":"2024-08-15","pulimaosi_3":"2026-07-23","qianjian_2":"2025-09-12","qianwei_2":"2022-05-26","qibolin_2":"2018-06-28","qiershazhi_2":"2023-12-28","qisheng_2":"2025-04-24","qiye_10":"2025-08-14","qiye_7":"2021-11-11","qiye_7_hx":"2021-11-11","qiye_9":"2023-08-17","rangbaer_3":"2020-05-21","rangbaer_4":"2020-12-29","rangbaer_5":"2025-01-23","sailimiye_2":"2026-10-22","sebao_2":"2026-06-25","shengluyisi_2":"2018-02-12","shengluyisi_2_hx":"2018-02-12","shengluyisi_3":"2018-12-27","shengluyisi_4":"2020-05-28","shengluyisi_5":"2024-05-21","shi_2":"2025-05-20","shi_3":"2026-09-08","shitelasai_2":"2020-12-29","shuixinghao_2":"2026-10-22","sipeibojue_5":"2019-10-31","sitelasibao_2":"2024-07-25","sitelasibao_2_hx":"2024-07-25","siwanshi_3":"2025-05-20","suweiaitongmeng_2":"2024-02-29","suweiaitongmeng_3":"2025-09-12","taiyuan_2":"2019-01-31","telafaerjia_2":"2025-05-20","tiancheng_3":"2023-06-01","tiancheng_cv_2":"2024-09-12","tiancheng_cv_3":"2026-05-20","tianlangxing_3":"2019-06-13","tianlangxing_5":"2024-09-19","tierbici_2":"2018-08-09","u2501_2":"2026-05-20","weineituo_2":"2021-06-10","weixi_2":"2021-06-03","weiyan_2":"2020-02-27","weiyan_4":"2022-02-24","weiyan_4_hx":"2022-02-24","weiyan_6":"2023-05-25","weizhang_3":"2024-10-24","wuerlixi_2":"2021-12-29","wuerlixi_3":"2023-09-28","wuqi_2":"2020-01-21","wuqi_3":"2025-06-26","wuqi_3_hx":"2025-06-26","wuzang_3":"2024-09-19","wuzang_4":"2026-08-13","xiafei_4":"2024-07-25","xianghe_2":"2019-09-19","xingdengbao_2":"2023-12-28","xingdengbao_3":"2026-02-26","xinnong_3":"2022-09-29","xinnong_3_hx":"2022-09-29","xinnong_4":"2023-09-21","xinnong_5":"2024-12-26","xinnong_6":"2026-02-12","xinzexi_3":"2023-05-25","xinzexi_5":"2025-11-13","xixuegui_4":"2019-08-29","xuefeng_3":"2020-01-21","xukufu_2":"2019-09-26","xukufu_3":"2020-09-17","xukufu_3_hx":"2020-09-17","yanusi_3":"2022-10-27","yanusi_7":"2026-05-28","yibei_3":"2023-02-09","yichui_2":"2018-12-27","yilishabai_6":"2021-12-29","yingrui_3":"2023-01-18","yingxianzuo_3":"2024-02-06","yuanchou_3":"2026-02-26","yuekechengII_3":"2025-12-18","yunxian_2":"2023-09-21","yunxian_3":"2025-09-19","z13_2":"2025-06-26","Z46_2":"2018-06-28","Z46_3":"2020-03-19","z46_4":"2020-10-29","zengkehaijunshangjiang_2":"2025-06-26","zhala_2":"2019-09-11","zhangwu_2":"2026-02-12","zhaohe_3":"2023-01-18","zhenzhuhao_2":"2025-10-23"};
+const MODELS = ["abeikelongbi_3","abeikelongbi_3_hx","adaerbote_2","adaerbote_3","aerbien_3","aersasi_2","aersasi_3","aidang_2","aierdeliqi_4","aierdeliqi_5","aijier_2","aijier_3","aijier_3_hx","aijier_4","ailunsamuna_2","ailunsamuna_2_hx","ailunsamuna_3","aimierbeierding_2","aimierbeierding_3","aimierbeierding_3_hx","aimudeng_2","aimudeng_2_hx","aisaikesi_4","ankeleiqi_2","ankeleiqi_2_hx","ankeleiqi_3","ankeleiqi_4","anninvwang_2","antu_2","aogusite_4","baerdimo_5","baerdimo_6","baifeng_2","baifeng_3","bailong_3","baiyanjuren_4","banerwei_3","banrenma_2","beianpudunII_2","beierfasite_2","beikaluolaina_2","beikaluolaina_2_hx","beilaosenlin_2","benningdun_2","biaoqiang","biaoqiang_3","bisimai_2","bisimai_2_hx","bisimai_4","bola_2","boyixi_2","bulaimodun_2","bulaimodun_4","bulaimodun_4_hx","bulaimodun_5","buleisite_2","buleisite_3","bunao_3","chaijun_3","chaijun_4","chaijun_4_hx","chaijun_5","chaijun_6","chicheng_5","chuixue_3","chuyue_2","dafeng_2","dafeng_2_hx","dafeng_3","dafeng_4","dafeng_6","dafeng_7","daofeng_4","daofeng_5","daofeng_5_hx","dewenjun_2","deyizhi_3","dujiaoshou_4","dujiaoshou_6","dulianglai_2","dunkeerke_2","edu_3","edu_3_hx","edu_4","feiteliedadi_3","feiteliedadi_4","feiteliekaer_3","feiteliekaer_4","fengyun_4","fulici_2","gangyishawa_3","gaoxiong_7","geliqiya_2","genaisennao_2","gezi_2","guandao_2","guandao_3","guanghui_7","guanghui_9","guangrong_3","hailunna_4","haiyinlixi_2","heitaizi_2","hemin_2","hemin_3","huangjiafangzhou_3","huonululu_3","huonululu_5","jialisuoniye_3","jialisuoniye_3_hx","jialisuoniye_4","jian_3","jianwu_2","jianye_2","jianye_2_hx","jianye_3","jianye_4","jiluofu_3","jinjiang_2","jinluhao_2","jinluhao_3","jinshi_2","jiuyun_2","junhe_4","junhe_5","junzhu_5","kalangshitade_2","kalvbudisi_2","kebensi_2","kelaimengsuo_2","kelifulan_3","kelifulan_8","kewei_4","kewei_6","kubo_2","kuersike_2","lafei","lafei_4","lafeier_2","lafeiII_3","Leigensibao_2","liekexingdunII_2","lingbo","lingbo_10","linuo_3","linuo_3_hx","lisailiu_2","lisailiu_3","longfeng_2","longfeng_2_hx","longwu_2","luoen_4","luoma_2","lupuleixite_2","luyijiushi_2","luyijiushi_4","lvzuofu_2","maliluosi_3_doa","masaina_2","meikelunbao_2","meiyinci_3","mingji_2","mingshi","mojiaduoer_2","mojiaduoer_3","mojiaduoer_4","nabulesi_2","nabulesi_3","naximofu_2","nengdai_2","nengdai_3","ninghai_4","ougen_5","ougen_6","ougen_6_hx","ougen_8","ouruola_4","pinghai_4","pinghai_6","pizibao_2","pulimaosi_3","qianjian_2","qianwei_2","qibolin_2","qiershazhi_2","qisheng_2","qiye_10","qiye_7","qiye_7_hx","qiye_9","rangbaer_3","rangbaer_4","rangbaer_5","sailimiye_2","sebao_2","shengluyisi_2","shengluyisi_2_hx","shengluyisi_3","shengluyisi_4","shengluyisi_5","shi_2","shi_3","shitelasai_2","shuixinghao_2","sipeibojue_5","sitelasibao_2","sitelasibao_2_hx","siwanshi_3","suweiaitongmeng_2","suweiaitongmeng_3","taiyuan_2","telafaerjia_2","tiancheng_3","tiancheng_cv_2","tiancheng_cv_3","tianlangxing_3","tianlangxing_5","tierbici_2","u2501_2","weineituo_2","weixi_2","weiyan_2","weiyan_4","weiyan_4_hx","weiyan_6","weizhang_3","wuerlixi_2","wuerlixi_3","wuqi_2","wuqi_3","wuqi_3_hx","wuzang_3","wuzang_4","xiafei_4","xianghe_2","xingdengbao_2","xingdengbao_3","xinnong_3","xinnong_3_hx","xinnong_4","xinnong_5","xinnong_6","xinzexi_3","xinzexi_5","xixuegui_4","xuefeng","xuefeng_3","xukufu_2","xukufu_3","xukufu_3_hx","yanusi_3","yanusi_7","yibei_3","yichui_2","yilishabai_6","yingrui_3","yingxianzuo_3","yuanchou_3","yuekechengII_3","yunxian_2","yunxian_3","z13_2","Z23","z23_hx","Z46_2","Z46_3","z46_4","zengkehaijunshangjiang_2","zhala_2","zhangwu_2","zhaohe_3","zhenzhuhao_2"];
+
+// 中文舰船名 / 皮肤名 / 英文名映射（来源：Pelom777/AzurLaneData + 官方 ShareCfg）
+const NAMES = {"bisimai_2":["俾斯麦","铁血的辉光","KMS Bismarck","Beacon of the Iron Blood",0],"zhangwu_2":["彰武","一枝春欲放","Chang Wu","In Full Glory, Spring's Branch Blooms",0],"shengluyisi_3":["圣路易斯","雪下之饮","USS St.Louis","Spirits in the Snow",0],"ougen_6_hx":["欧根亲王","沉醉于夜","KMS Prinz Eugen","Kindred Evening Spirits",1],"u2501_2":["U-2501","水幕后的珍宝","","",0],"aimierbeierding_3":["埃米尔·贝尔汀","「女仆」浪漫","FFNF Émile Bertin","Maid Fantastique",0],"jinluhao_3":["金鹿号","微笑的白色魅影","MOT Golden Hind","",0],"kewei_6":["可畏","纪念印记","HMS Formidable","Anniversary Memories",0],"aogusite_4":["奥古斯特·冯·帕塞瓦尔","与“魔女”的星夜之约","KMS August von Parseval","",0],"meiyinci_3":["美因茨","静雅之所的安逸","KMS Mainz","A Blend of Serenity",0],"gezi_2":["葛兹·冯·伯利欣根","赤红之月的幻想","","",0],"siwanshi_3":["四万十","优哉游哉的龙神大人","IJN Shimanto","The Relaxing Dragon God",0],"ailunsamuna_2":["艾伦·萨姆纳","Charming Rabbit","USS Allen M. Sumner ","Charming Rabbit",0],"xianghe_2":["翔鹤","散花舞鹤","IJN Shōkaku","The Crane that Dances With the Wind",0],"ailunsamuna_3":["艾伦·萨姆纳","双面侠盗","USS Allen M. Sumner ","Two Faces of Justice",0],"bisimai_2_hx":["俾斯麦","铁血的辉光","KMS Bismarck","Beacon of the Iron Blood",1],"jiuyun_2":["酒匂","团子的诱惑","IJN Sakawa","The Colors of Love",0],"z23_hx":["Z23","","KMS Z23","",1],"tiancheng_cv_2":["天城","落于王座之花","IJN Amagi","Throne of Fallen Petals",0],"bulaimodun_5":["布莱默顿","悠然放松时光","USS Bremerton","Relaxation Consultation",0],"aierdeliqi_4":["埃尔德里奇","正月的牵手","USS Eldridge","New Year's Outing",0],"pizibao_2":["匹兹堡","斟酒女郎的赌局","USS Pittsburgh","The Bartender's Gambit",0],"qiershazhi_2":["奇尔沙治","Allnight Charge","USS Kearsarge","All-Night Charge",0],"shengluyisi_5":["圣路易斯","邮轮上的诱人午后","USS St.Louis","An Afternoon on the Lido Deck",0],"huonululu_3":["火奴鲁鲁","盛夏的「灾难」","USS Honolulu","Summer Accident?!",0],"guandao_2":["关岛","魅力舞台","USS Guam","Stage-Setting Charmer",0],"xinnong_3_hx":["信浓","轰鸣的银轮","IJN Shinano","Moonlit Chrome",1],"baifeng_2":["白凤","缭乱之花的忍者游戏","IJN Hakuhou","Floral Ninja Roleplay",0],"gangyishawa_3":["冈依沙瓦号","真我的显影","MOT Ganj-i-Sawai","",0],"aimudeng_2_hx":["埃姆登","黑白的夜之主","SMS Emden","White-Black Partita",1],"ankeleiqi_3":["安克雷奇","舟畔共明月","USS Anchorage","Moonlit Boat Ride",0],"kebensi_2":["科本斯","心动营养灌输中","USS Cowpens","Milky Ministrations",0],"shengluyisi_2_hx":["圣路易斯","春之华","USS St.Louis","Blue and White Pottery",1],"xukufu_3_hx":["絮库夫","Loisirs balnéaires","FFNF Surcouf","Loisirs Balnéaires",1],"yichui_2":["伊吹","永梦的青女","IJN Ibuki","Winter Sylph's Reverie",0],"boyixi_2":["博伊西","羞怯的蓝宝石","USS Boise","Sheepish Sapphire",0],"jinluhao_2":["金鹿号","古堡中的恐怖淑女","MOT Golden Hind","Forlorn Femme Fatale",0],"kelifulan_8":["克利夫兰","休息室的意外邂逅？","USS Cleveland","Knight of the Pop-Up Shop",0],"pinghai_6":["平海","甜蜜嫣红","Ping Hai","Delicious Crimson",0],"mingshi":["明石","","IJN Akashi","",0],"sitelasibao_2":["斯特拉斯堡","赛场上的电子妖精","MNF Strasbourg","Faerie of the Race Circuit",0],"lingbo_10":["绫波","黯然礼装","","Nightfall Raiment",0],"tiancheng_cv_3":["天城","碧波绮尾","IJN Amagi","",0],"wuqi_3_hx":["吾妻","心向何方的指导课","IJN Azuma","Career Counseling for the Groom",1],"hailunna_4":["海伦娜","耀眼的波纹","USS Helena","Shimmering Triangle Wave",0],"qianjian_2":["浅间","绽放于至深之夜","IJN Asama","Blooming Upon a Bewitching Night",0],"qianwei_2":["前卫","摇摆不定的伪装","HMS Vanguard","Half-Hearted Masquerade",0],"nabulesi_2":["那不勒斯","Dreamy Night","RN Napoli","Dreamy Night",0],"nabulesi_3":["那不勒斯","误入纯白迷途","RN Napoli","",0],"luyijiushi_4":["路易九世","微醺的静谧时光","FFNF Saint-Louis","",0],"Z46_2":["Z46","夏之初体验","KMS Z46","Her First Summer",0],"aerbien_3":["阿尔比恩","香气来朱阁","HMS Albion","Scent of Spring in the Red Pavilion",0],"buleisite_3":["布雷斯特","良夜春景","FFNF Brest","Moonlit Night's Spring Vista",0],"jialisuoniye_3":["拉·加利索尼埃","黑猫与南瓜之夜","MNF La Galissonnière","Black Cat of All Hallows' Eve",0],"dulianglai_2":["渡良濑","不会消失的换装魔法","IJN Watarase","Garments of Everlasting Magic",0],"kalangshitade_2":["喀琅施塔得","突击行动开始！","SN Kronshtadt","Begin the Rush!",0],"guanghui_7":["光辉","二人的学习时间","HMS Illustrious","Our Private \"Study\" Session",0],"xinzexi_5":["新泽西","漆黑的超极速前奏","USS New Jersey","Black Blur Prelude",0],"xingdengbao_2":["兴登堡","微醺胜负","KMS Hindenburg","Delirious Duel",0],"bulaimodun_4":["布莱默顿","功夫少女！","USS Bremerton","Kung Fu Cruiser",0],"aimierbeierding_3_hx":["埃米尔·贝尔汀","「女仆」浪漫","FFNF Émile Bertin","Maid Fantastique",1],"yanusi_3":["雅努斯","万圣喵喵惊悚夜","HMS Janus","Fright-Night Scaredy-Cat",0],"z46_4":["Z46","未知的闪亮舞台","KMS Z46","Star-Lit★Chocolate",0],"bulaimodun_2":["布莱默顿","Happy Dating！","USS Bremerton","Day-Off Date",0],"mingji_2":["名寄","Electric Affection","IJN Nayoro","Electric Affection",0],"lafei_4":["拉菲","白兔迎春","USS Laffey","White Rabbit Welcomes the Spring",0],"dujiaoshou_4":["独角兽","憧憬的约会日","HMS Unicorn","Long-Awaited Date",0],"aersasi_3":["阿尔萨斯","圣宵之鬼的微醺","FFNF Alsace","Tipsy Oni on a Sacred Night",0],"sebao_2":["瑟堡","布偶熊里面的是……？","","",0],"yibei_3":["易北","清纯的“反派小姐”？","KMS Elbe","Pure-Hearted Bad Girl",0],"telafaerjia_2":["特拉法尔加","海风与夜语","HMS Trafalgar","Sea Breeze, Moonlit Talks",0],"beianpudunII_2":["北安普敦II","竞泳之星","USS Northampton II","Swimming Star",0],"jian_3":["济安","异域绮梦","Chi An","Exotic Dreamland",0],"xinzexi_3":["新泽西","盛夏的闲暇","USS New Jersey","Midsummer Leisure",0],"yingxianzuo_3":["英仙座","慵懒的春光","HMS Perseus","Spring's Lackadaisical Leisure",0],"wuzang_4":["武藏","只为你献上的应援","IJN Musashi","",0],"sailimiye_2":["塞利米耶号","自投罗网的预言家？","","",0],"abeikelongbi_3":["阿贝克隆比","坏坏兔的恶作剧！","HMS Abercrombie","Mischief on the Rocks",0],"xingdengbao_3":["兴登堡","深阁舞戏","KMS Hindenburg","Dancer of the Deep Chamber",0],"guanghui_9":["光辉","幽影徘徊之夜","HMS Illustrious","",0],"jialisuoniye_3_hx":["拉·加利索尼埃","黑猫与南瓜之夜","MNF La Galissonnière","Black Cat of All Hallows' Eve",1],"maliluosi_3_doa":["玛莉萝丝","热气蒸腾的女神","Marie Rose","Steamy Venus",0],"chaijun_3":["柴郡","音乐绚烂CaitSith","HMS Cheshire","Cait Sith Crooner",0],"mojiaduoer_3":["莫加多尔","嗅诊的护理天使","MNF Mogador","Olfactory Nursery Call",0],"xinnong_4":["信浓","白沙幽梦","IJN Shinano","Dreamy White Sands",0],"beikaluolaina_2":["北卡罗来纳","秘密的换装练习？","USS North Carolina","The Heart's Desire",0],"daofeng_5_hx":["岛风","不思议国度的白兔","IJN Shimakaze","The White Rabbit of Wonderland",1],"yingrui_3":["应瑞","松戏梅·其上","Ying Swei","Frolicking Flowers, Verse I",0],"chicheng_5":["赤城","朝凰来仪","IJN Akagi","Dawn-Phoenix's Summons",0],"weizhang_3":["尾张","愿望为“爱”","IJN Owari","My Wish is For Love",0],"shi_2":["狮","沙滩的慵懒主宰","HMS Lion","The Reclining Dandelion",0],"weiyan_4":["威严","突袭！暗黑基地！","SN Grozny","Shadowy Syndicate Showdown",0],"xinnong_3":["信浓","轰鸣的银轮","IJN Shinano","Moonlit Chrome",0],"taiyuan_2":["太原","金蛇闹春","Tai Yuan","The Golden Dragon's Festivities",0],"liekexingdunII_2":["列克星敦II","轻飘飘的拂拭时光","USS Lexington II","The Fluffiest of Maids",0],"biaoqiang_3":["标枪","沙滩野餐会","HMS Javelin","Beach Picnic!",0],"linuo_3_hx":["里诺","bunny·reno！","USS Reno","Reno Bunnino",1],"masaina_2":["马塞纳","醉甜之泉","FFNF Masséna","Sweetly Intoxicating Spring",0],"hemin_3":["赫敏","温柔的纯白天使","HMS Hermione","Pure White Angel",0],"buleisite_2":["布雷斯特","苍海织歌","FFNF Brest","Marine Muse",0],"kewei_4":["可畏","值日时的春心萌动","HMS Formidable","The Lover's Heart Flutters On Duty",0],"shitelasai_2":["彼得·史特拉塞","节庆的Chronos","KMS Peter Strasser","Chronos's Kalendae",0],"lisailiu_2":["黎塞留","潮风的Fleuron","FFNF Richelieu","Fleuron of the Waves",0],"tiancheng_3":["天城","红鸢的闲暇片刻","IJN Amagi","Red Kite Respite",0],"dafeng_2_hx":["大凤","毒苹果","IJN Taihō","Forbidden Fruit",1],"aijier_2":["埃吉尔","港区的龙女仆","KMS Ägir","Iron Blood's Dragon Maid",0],"sipeibojue_5":["斯佩伯爵海军上将","铁血♥最可爱","KMS Admiral Graf Spee","World's♥Cutest",0],"qiye_7_hx":["企业","Wind Catcher","USS Enterprise","Wind Catcher",1],"weiyan_2":["威严","囚牢里的危险兔","SN Grozny","Bad Bunny Behind Bars",0],"xinnong_6":["信浓","相融一梦","IJN Shinano","Embrace Upon A Melted Dream",0],"abeikelongbi_3_hx":["阿贝克隆比","坏坏兔的恶作剧！","HMS Abercrombie","Mischief on the Rocks",1],"huonululu_5":["火奴鲁鲁","两人的夏日祭","USS Honolulu","Among the Stalls",0],"aijier_3_hx":["埃吉尔","金龙腾祥云","KMS Ägir","Golden Dragon Among Auspicious Clouds",1],"wuqi_3":["吾妻","心向何方的指导课","IJN Azuma","Career Counseling for the Groom",0],"baerdimo_5":["巴尔的摩","夜风Minuet","USS Baltimore","Evening Breeze Minuet",0],"kelaimengsuo_2":["克莱蒙梭","金日煦风","MNF Clemenceau","Splendid Breeze",0],"aierdeliqi_5":["埃尔德里奇","喵喵偶像团？","USS Eldridge","Kitty Idol",0],"lingbo":["绫波","","IJN Ayanami","",0],"kuersike_2":["库尔斯克","雾中雪狼","SN Kursk","Lone Wolf Amid the Steam",0],"ougen_8":["欧根亲王","微醺与试探的距离","KMS Prinz Eugen","Between Tipsiness and a Wager",0],"rangbaer_4":["让·巴尔","舶刀Première neige","MNF Jean Bart","First Snow Upon the Cutlass's Edge",0],"feiteliekaer_3":["腓特烈·卡尔","夏日防晒计划","KMS Friedrich Carl","Tender Summer Care",0],"luyijiushi_2":["路易九世","华服的圣骑士","FFNF Saint-Louis","Holy Knight's Resplendence",0],"bola_2":["波拉","水边的事故？","RN Pola","Seaside Coincidence",0],"longfeng_2_hx":["龙凤","凤舞新年","IJN Ryūhō","Firebird's New Year Dance",1],"qiye_10":["企业","雨霁于心晴之时","","Bathing Under Sunny Skies",0],"feiteliedadi_3":["腓特烈大帝","相会于盛夏之夜","KMS Friedrich der Grosse","One Summer Night's Intimacy",0],"Leigensibao_2":["雷根斯堡","暗之龙，光之岸","KMS Regensburg","Dark Dragon, Brilliant Beach",0],"junzhu_5":["君主","海滩享受计划","HMS Monarch","Sovereign of the Beach",0],"qibolin_2":["齐柏林伯爵","沙滩上的乌尔德","KMS Graf Zeppelin","Beachside Urd",0],"lupuleixite_2":["鲁普雷希特亲王","腾龙戏春？","KMS Prinz Rupprecht","The Gate Dragon's Advent",0],"weiyan_6":["威严","野兔和蒸汽房","SN Grozny","Bunny in the Banya",0],"yilishabai_6":["伊丽莎白女王","Maid·My·Highness","HMS Queen Elizabeth","Yes, Your Maidness!",0],"pinghai_4":["平海","东煌姐妹！·P","Ping Hai","Dragon Sisters! -P",0],"feiteliekaer_4":["腓特烈·卡尔","午夜频道","KMS Friedrich Carl","",0],"xukufu_3":["絮库夫","Loisirs balnéaires","FFNF Surcouf","Loisirs Balnéaires",0],"beierfasite_2":["贝尔法斯特","彩云之玫瑰","HMS Belfast","Iridescent Rosa",0],"edu_3_hx":["恶毒","秘密基地的Mercredi","MNF Le Malin","Mercredi at the Secret Base",1],"pulimaosi_3":["普利茅斯","纯白天使的全身检查","HMS Plymouth","",0],"baiyanjuren_4":["百眼巨人","特训中的威严之人","HMS Argus","Dignified Swimsuit Training",0],"heitaizi_2":["黑太子","White Princess","HMS Black Prince","White Princess",0],"nengdai_3":["能代","阳光·沙滩·假日","IJN Noshiro","Unwinding in the Sunshine",0],"suweiaitongmeng_3":["苏维埃同盟","缠丝审讯","SN Sovetsky Soyuz","Stringed Interrogation",0],"rangbaer_5":["让·巴尔","灯映星展","MNF Jean Bart","Springlight Étoiles",0],"weiyan_4_hx":["威严","突袭！暗黑基地！","SN Grozny","Shadowy Syndicate Showdown",1],"lafei":["拉菲","","USS Laffey","",0],"xukufu_2":["絮库夫","购物时光！","FFNF Surcouf","Shopping Time!",0],"kalvbudisi_2":["卡律布狄斯","治愈的红闺","HMS Charybdis","Red Chamber of Healing",0],"lisailiu_3":["黎塞留","常緑Rêve prophétique","FFNF Richelieu","Evergreen Prophecy",0],"aijier_4":["埃吉尔","私密闲暇时","KMS Ägir","One-on-One Leisure Time",0],"linuo_3":["里诺","bunny·reno！","USS Reno","Reno Bunnino",0],"beikaluolaina_2_hx":["北卡罗来纳","秘密的换装练习？","USS North Carolina","The Heart's Desire",1],"adaerbote_3":["阿达尔伯特亲王","浴室中的小小意外","KMS Prinz Adalbert","Bathroom Slip-Up",0],"edu_4":["恶毒","懒懒的白兔","MNF Le Malin","Listless Lapin",0],"aisaikesi_4":["埃塞克斯","Craft Fairytail","USS Essex","Craft Fairytail",0],"jinshi_2":["金狮","朦胧的宠溺时刻","HNLMS Gouden Leeuw","An Intimate Cleaning",0],"lafeiII_3":["拉菲II","睡意满满忙碌DAY","USS Laffey II","Sleepy on a Busy Day",0],"lafeier_2":["拉斐尔","爱与美的秘密珍藏","RN Raffaello","Protector of Love and Beauty",0],"wuqi_2":["吾妻","细语春霞","IJN Azuma","Soft Voice of Spring",0],"ouruola_4":["欧若拉","渝城秘技","HMS Aurora","Heritage of Yu City",0],"weixi_2":["威悉","黯调铅华","KMS Weser","Urbane Onyx",0],"jiluofu_3":["基洛夫","疾速截击","SN Kirov","Drifting Justice",0],"gaoxiong_7":["高雄","武者的“内在”修养","IJN Takao","Inner Cultivation",0],"junhe_5":["骏河","百花庆云","IJN Suruga","Hundred Flowers' Auspice",0],"luoma_2":["罗马","午夜的白天鹅","RN Roma","White Heron of Darkest Night",0],"chaijun_5":["柴郡","绚烂夜梦","HMS Cheshire","The Cat in the Magic Hat",0],"kubo_2":["库珀","烈日的网球场","USS Cooper","Blazing Tennis Battle",0],"feiteliedadi_4":["腓特烈大帝","红封之礼","KMS Friedrich der Grosse","Boudoir's Lingering Flame",0],"Z46_3":["Z46","少女的借物竞赛","KMS Z46","Girls' Relay",0],"jialisuoniye_4":["拉·加利索尼埃","春晓醉梦","MNF La Galissonnière","Lush Spring Dreams",0],"longwu_2":["龙武","腾龙新春宴","Lung Wu","Ascendant Dragon's Spring Feast",0],"haiyinlixi_2":["海因里希亲王","泳池边的救生兔(?)","KMS Prinz Heinrich","Rabbit on Watch",0],"qiye_9":["企业","天际的潜水者","","Diving Under Blue Skies",0],"meikelunbao_2":["梅克伦堡","作茧自缚","KMS Mecklenburg","Branding Witchcraft",0],"wuerlixi_3":["乌尔里希·冯·胡滕","一骑绝尘","KMS Ulrich von Hutten","Ignition Matrician",0],"baifeng_3":["白凤","晴雨狐嫁","IJN Hakuhou","",0],"longfeng_2":["龙凤","凤舞新年","IJN Ryūhō","Firebird's New Year Dance",0],"ankeleiqi_2":["安克雷奇","海豚、海洋、游泳课","USS Anchorage","Dolphins and Swim Lessons",0],"jinjiang_2":["近江","逃脱失败……？","IJN Oumi","A Failed Escape?",0],"ougen_6":["欧根亲王","沉醉于夜","KMS Prinz Eugen","Kindred Evening Spirits",0],"tierbici_2":["提尔比茨","冰雪消融的夏日","KMS Tirpitz","Snow-Melting Summer",0],"huangjiafangzhou_3":["皇家方舟","晚会的守护者","HMS Ark Royal","Guardian of the Ball",0],"tianlangxing_5":["天狼星","至高乐园的白兔","HMS Sirius","Rabbit of Paradise",0],"zengkehaijunshangjiang_2":["曾克海军上将","心动审讯练习中 ","KMS Admiral Zenker","Fun with...Interrogations?",0],"jianye_4":["樫野","花绽之乐章","IJN Kashino","Robust Floral Strings",0],"aidang_2":["爱宕","盛夏进行曲","IJN Atago","Summer March",0],"chaijun_4":["柴郡","冰雪公主","HMS Cheshire","The Cat and the White Steed",0],"bailong_3":["白龙","丝竹喧阗","IJN Hakuryū","Flash of Silk and Strings",0],"ankeleiqi_4":["安克雷奇","香甜牛奶味之夜","USS Anchorage","Sweet Evening Milk",0],"qiye_7":["企业","Wind Catcher","USS Enterprise","Wind Catcher",0],"shuixinghao_2":["水星号","天使降临之日","","",0],"fulici_2":["弗里茨·鲁梅","Schwarzes Kaninchen","KMS Fritz Rumey","Schwarzes Kaninchen",0],"dafeng_6":["大凤","海滨的白日美梦","IJN Taihō","Seaside Daydreams",0],"yunxian_2":["云仙","嬉水碧海","IJN Unzen","Sojourn Through Clear Seas",0],"zhaohe_3":["肇和","松戏梅·其下","Chao Ho","Frolicking Flowers, Verse II",0],"daofeng_5":["岛风","不思议国度的白兔","IJN Shimakaze","The White Rabbit of Wonderland",0],"hemin_2":["赫敏","纯白的悠闲假日","HMS Hermione","Pure White Holiday",0],"anninvwang_2":["安妮女王复仇号","隐秘之拥的呼唤","MOT Queen Anne's Revenge","Call of the Creeping Embrace",0],"yunxian_3":["云仙","万船集怀","IJN Unzen","Arcane Ninja Knowledge",0],"mojiaduoer_4":["莫加多尔","共坠的渴慕","MNF Mogador","",0],"jianye_2":["樫野","温泉放松时间","IJN Kashino","Hot Springs Relaxation",0],"dafeng_2":["大凤","毒苹果","IJN Taihō","Forbidden Fruit",0],"dafeng_7":["大凤","绮愿良宵","IJN Taihō","Fun on the Baize",0],"tianlangxing_3":["天狼星","盛夏的Seirios ","HMS Sirius","Scorching-Hot Seirios",0],"chuixue_3":["吹雪","Music Pixy","IJN Fubuki","Music Pixy",0],"chaijun_6":["柴郡","柴郡猫的童话书迷宫","HMS Cheshire","",0],"dewenjun_2":["德文郡","红月下的恶魔","HMS Devonshire","Sadistic Demon",0],"dunkeerke_2":["敦刻尔克","“甜蜜”夏日","MNF Dunkerque","Summer Sucré",0],"junhe_4":["骏河","“不情愿”的圣夜祭","IJN Suruga","Uneventful Holiday Greetings",0],"xuefeng":["雪风","","IJN Yukikaze","",0],"luoen_4":["罗恩","苍翠的安眠曲","KMS Roon","Viridescent Lullaby",0],"shengluyisi_2":["圣路易斯","春之华","USS St.Louis","Blue and White Pottery",0],"shengluyisi_4":["圣路易斯","Luxury Handle","USS St.Louis","Luxurious Wheels",0],"ankeleiqi_2_hx":["安克雷奇","海豚、海洋、游泳课","USS Anchorage","Dolphins and Swim Lessons",1],"deyizhi_3":["德意志","艳阳下的“福利”时间","KMS Deutschland","Service Time?!",0],"kelifulan_3":["克利夫兰","骑士之夜","USS Cleveland","Gentry Knight",0],"sitelasibao_2_hx":["斯特拉斯堡","赛场上的电子妖精","MNF Strasbourg","Faerie of the Race Circuit",1],"aersasi_2":["阿尔萨斯","盛夏的圣迹","FFNF Alsace","Heat-Beating Summer Sacrament",0],"dujiaoshou_6":["独角兽","天使的My Night","HMS Unicorn","Angelic Night",0],"aimudeng_2":["埃姆登","黑白的夜之主","SMS Emden","White-Black Partita",0],"weineituo_2":["维托里奥·维内托","拉斯佩齐亚之花","RN Vittorio Veneto","The Flower of La Spezia",0],"jianye_2_hx":["樫野","温泉放松时间","IJN Kashino","Hot Springs Relaxation",1],"qisheng_2":["七省","相依偎的温度","HNLMS De Zeven Provinciën","Snuggling for Warmth",0],"biaoqiang":["标枪","","HMS Javelin","",0],"chaijun_4_hx":["柴郡","冰雪公主","HMS Cheshire","The Cat and the White Steed",1],"xixuegui_4":["吸血鬼","夜姬的正装?","HMS Vampire","Night Princess's Regalia",0],"shi_3":["狮","夜巷中的诱引者","HMS Lion","",0],"wuerlixi_2":["乌尔里希·冯·胡滕","Mädchen Trümmer","KMS Ulrich von Hutten","Mayhem Maid",0],"geliqiya_2":["戈里齐亚","办公室的“隔阂”","RN Gorizia","Unrequited Office Love?",0],"dafeng_3":["大凤","放学后的甜蜜时光","IJN Taihō","Sweet Time After School",0],"bisimai_4":["俾斯麦","未完成的圣诞惊喜","KMS Bismarck","Unpacked Surprise",0],"rangbaer_3":["让·巴尔","秘密的Après midi","MNF Jean Bart","Private Après Midi",0],"nengdai_2":["能代","祭典的秘境?","IJN Noshiro","Uncharted Festival Grounds?",0],"xuefeng_3":["雪风","冬之雪风","IJN Yukikaze","Winter's Snowy Wind",0],"guandao_3":["关岛","女忍者的危险综艺秀","USS Guam","The Kunoichi's Dangerous Variety Show",0],"antu_2":["安土","午夜的瑰色电梯","","",0],"naximofu_2":["纳希莫夫海军上将","聚光灯下的初体验","SN Admiral Nakhimov","First Time in the Limelight",0],"suweiaitongmeng_2":["苏维埃同盟","天幕危机","SN Sovetsky Soyuz","Skyfall Agent",0],"zhenzhuhao_2":["珍珠号","魔堡中的堕天使","MOT Pearl","Fallen Angel in the Dark Castle",0],"mojiaduoer_2":["莫加多尔","静谧一隅的燥热","MNF Mogador","Locker Room Lechery",0],"edu_3":["恶毒","秘密基地的Mercredi","MNF Le Malin","Mercredi at the Secret Base",0],"benningdun_2":["本宁顿","全速！盛夏逐光企划","","",0],"zhala_2":["扎拉","泳池边的“偶遇”","RN Zara","Poolside Coincidence",0],"bunao_3":["不挠","慵懒的领航员小姐","HMS Indomitable","",0],"guangrong_3":["光荣","凉夜香雪","HMS Glorious","Pungent Plum",0],"xinnong_5":["信浓","幻梦奇术","IJN Shinano","Visions of Fantasy",0],"yuanchou_3":["怨仇","杯盏盈芳华","HMS Implacable","Her Beauty Runneth Over",0],"xiafei_4":["霞飞","祝福的起步冲刺","MNF Joffre","Blessings' First Flight",0],"baerdimo_6":["巴尔的摩","迅疾的蓝星","USS Baltimore","Finish Line Flagbearer",0],"banrenma_2":["半人马","沙滨的水之精灵","HMS Centaur","Beachside Undine",0],"ninghai_4":["宁海","东煌姐妹！·N","Ning Hai","Dragon Sisters! -N",0],"dafeng_4":["大凤","凤鸣春晓","IJN Taihō","Phoenix's Spring Song",0],"genaisennao_2":["格奈森瑙","梦魇魅影","KMS Gneisenau","Nightmarish Succubus",0],"fengyun_4":["风云","热茶与女仆修行","IJN Kazagumo","Diligent Domestic Discipline",0],"bulaimodun_4_hx":["布莱默顿","功夫少女！","USS Bremerton","Kung Fu Cruiser",1],"Z23":["Z23","","KMS Z23","",0],"jianwu_2":["建武","妆点，只为今夜","Chien Wu","Dressed for Just Tonight",0],"wuzang_3":["武藏","堇色兔的狙击游戏","IJN Musashi","The Purple Rabbit's Marksmanship",0],"banerwei_3":["伴尔维","清凉的甜蜜滋味","FFNF Painlevé","Fresh and Fortunate",0],"jianye_3":["樫野","绊倒的迷糊女仆","IJN Kashino","Maid for Mayhem",0],"aijier_3":["埃吉尔","金龙腾祥云","KMS Ägir","Golden Dragon Among Auspicious Clouds",0],"chuyue_2":["初月","八月恋夏","IJN Hatsuzuki","August's First Romance",0],"ougen_5":["欧根亲王","Final Lap","KMS Prinz Eugen","Final Lap",0],"z13_2":["Z13","战略性约会进行时 ","KMS Erich Koellner","Strategic Date Solution",0],"yanusi_7":["雅努斯","云端的水光","HMS Janus","",0],"daofeng_4":["岛风","最速兔兔的邀请函(?)","IJN Shimakaze","World's Speediest Bunny Waitress",0],"aimierbeierding_2":["埃米尔·贝尔汀","蓝色海岸","FFNF Émile Bertin","Côte d'Azur",0],"ailunsamuna_2_hx":["艾伦·萨姆纳","Charming Rabbit","USS Allen M. Sumner ","Charming Rabbit",1],"yuekechengII_3":["约克城II","交错的温柔时光","USS Yorktown II","An Evening's Companionship",0],"adaerbote_2":["阿达尔伯特亲王","闭店后的特别时光","KMS Prinz Adalbert","After-Hours Service",0],"beilaosenlin_2":["贝劳森林","水色疗愈","FFNF Bois Belleau","Steamy Therapy",0],"lvzuofu_2":["吕佐夫","永夜的赤之贵族","SMS Lützow","Everlasting Blood Banquet",0]};
+
+// 2026-11-19 国服新增动态立绘（Spine 3.8），由客户端资源包本地解包
+Object.assign(NAMES, {
+  banerwei_4: ["伴尔维", "风中的纯白絮语", "FFNF Painlevé", "", 0],
+  xinaoerliang_3: ["新奥尔良", "深夜的亲密触诊", "USS New Orleans", "", 0]
+});
+RELEASE.banerwei_4 = "2026-11-19";
+RELEASE.xinaoerliang_3 = "2026-11-19";
+
+// 2026-11-24 国服新增皮肤：莫洛托夫（Live2D+）、克利奥帕特拉（动态立绘）
+Object.assign(NAMES, {
+  moluotuofu_2: ["莫洛托夫", "水上微醺", "SN Molotov", "A Vacation Worth Every Last Point", 0],
+  keliaopeitela_3: ["克利奥佩特拉", "清凉的祝福试炼", "HMS Cleopatra", "", 0]
+});
+RELEASE.moluotuofu_2 = "2026-11-24";
+RELEASE.keliaopeitela_3 = "2026-11-24";
+
+// 2026-12-03 国服新增动态立绘
+Object.assign(NAMES, {
+  daiduo_3: ["黛朵", "白羽的祈祷", "HMS Dido", "", 0],
+  daofeng_8: ["岛风", "恋天使的呼唤", "IJN Shimakaze", "", 0]
+});
+RELEASE.daiduo_3 = "2026-12-03";
+RELEASE.daofeng_8 = "2026-12-03";
+
+// 2026-12-17 国服新增皮肤：Live2D 空想／诺曼底／阿尔比恩，动态立绘约克城II／圣女贞德 等
+Object.assign(NAMES, {
+  kongxiang_2: ["空想", "怦然心动！", "", "", 0],
+  nuomandi_2: ["诺曼底", "今夜，由谁征服？", "", "", 0],
+  aerbien_5: ["阿尔比恩", "生涩的游戏时光", "HMS Albion", "", 0],
+  kongxiang_3: ["空想", "怦然心动！", "", "", 0],
+  shengnvzhende_4: ["圣女贞德", "演出“魔法”练习中", "FFNF Jeanne d'Arc", "", 0],
+  qiaozhilaige_2: ["乔治·莱格", "失控边缘", "MNF Georges Leygues", "", 0],
+  yuekechengii_5: ["约克城II", "绮梦安然", "USS Yorktown II", "", 0]
+});
+RELEASE.kongxiang_2 = "2026-12-17";
+RELEASE.nuomandi_2 = "2026-12-17";
+RELEASE.aerbien_5 = "2026-12-17";
+RELEASE.kongxiang_3 = "2026-12-17";
+RELEASE.shengnvzhende_4 = "2026-12-17";
+RELEASE.qiaozhilaige_2 = "2026-12-17";
+RELEASE.yuekechengii_5 = "2026-12-17";
+
+// 2026-12-24 国服新增皮肤：Live2D 马克斯·殷麦曼／阿尔萨斯／瓦尔帕莱索，动态立绘法戈／邓肯 等
+Object.assign(NAMES, {
+  makesi_2: ["马克斯·殷麦曼", "宝藏与守护之龙", "KMS Max Immelmann", "", 0],
+  aersasi_4: ["阿尔萨斯", "受缚的幻梦", "FFNF Alsace", "", 0],
+  aersasi_5: ["阿尔萨斯", "受缚的幻梦", "FFNF Alsace", "", 0],
+  waerpalaisuo_3: ["瓦尔帕莱索", "独享偏爱", "", "", 0],
+  fage_3: ["法戈", "专属特派服务", "USS Fargo", "", 0],
+  dengken_2: ["邓肯", "寻觅秘密的兔女郎", "HMS Duncan", "", 0],
+  gaoliang_2: ["高梁", "新巢，对饮，不眠夜", "", "", 0],
+  baofengyu_2: ["暴风雨", "兔女郎的秘密空间", "", "", 0]
+});
+RELEASE.makesi_2 = "2026-12-24";
+RELEASE.aersasi_4 = "2026-12-24";
+RELEASE.aersasi_5 = "2026-12-24";
+RELEASE.waerpalaisuo_3 = "2026-12-24";
+RELEASE.fage_3 = "2026-12-24";
+RELEASE.dengken_2 = "2026-12-24";
+RELEASE.gaoliang_2 = "2026-12-24";
+RELEASE.baofengyu_2 = "2026-12-24";
+
+const SPINE_MODELS = ["banerwei_4", "xinaoerliang_3", "keliaopeitela_3",
+  "daiduo_3", "daofeng_8", "yuekechengii_5", "kongxiang_3", "shengnvzhende_4",
+  "qiaozhilaige_2", "fage_3", "dengken_2", "gaoliang_2", "aersasi_5", "baofengyu_2"];
+// 个别动态皮里，官方资源带有一些只在特定动作下才用的“换层/备选肢体”槽位；
+// 静态预览时会和主图叠加，出现红色条带、额头色块等错位感，这里按模型屏蔽掉。
+const SPINE_HIDE_SLOTS = {
+};
+// 个别动态皮的衣服/蕾丝层在骨架里排在了皮肤层之前，网页端复现会出现被皮肤压住的错位观感。
+// 这里按模型把指定槽位挪到某个锚点槽位之后（每帧重排）。
+const SPINE_DRAW_AFTER = {
+};
+// 少数皮的图集是直通 Alpha（半透明像素 RGB 普遍大于 A）时，按 PMA 解码会把薄纱压没，
+// 才需要在这里登记；留空表示所有模型都按预乘 Alpha 解码。
+const SPINE_STRAIGHT_ALPHA = {
+};
+
+const app = new PIXI.Application({ backgroundAlpha: 0, resizeTo: document.querySelector("main"), antialias: true });
+document.getElementById("stage").appendChild(app.view);
+
+// 有些环境（后台标签、内嵌浏览器）会暂停 requestAnimationFrame，导致模型加载完却不显示。
+// 这里记录 ticker 的最后活动时间，超过 800ms 没动静就用定时器兜底重绘。
+let lastTick = 0;
+app.ticker.add(() => { lastTick = performance.now(); });
+setInterval(() => {
+  if (performance.now() - lastTick > 800) app.renderer.render(app.stage);
+}, 300);
+let list = MODELS.concat(SPINE_MODELS).sort();
+// 本地解包的皮肤不在 GitHub 清单里，名字要等 LOCAL_MODELS 定义后再合并进去（见下方 LOCAL_MODELS 之后）。
+let current = null;
+let currentKind = "";          // "l2d" | "spine"
+let currentId = "";            // 当前模型的文件夹名（导出文件名仍用拼音，避免编码问题）
+let currentSrc = null;         // 当前模型实际成功加载的数据源（打包 ZIP 时按同一源取文件）
+let loadSeq = 0;               // 防止快速连点时旧请求覆盖新模型
+const qEl = document.getElementById("q");
+const errBox = document.getElementById("err"), statusEl = document.getElementById("status"), nameEl = document.getElementById("name");
+const cntEl = document.getElementById("cnt");
+const emptyEl = document.getElementById("empty");
+const motionsEl = document.getElementById("motions"), mlistEl = document.getElementById("mlist"), mcntEl = document.getElementById("mcnt");
+const mfilterEl = document.getElementById("mfilter"), plistEl = document.getElementById("plist"), pfilterEl = document.getElementById("pfilter"), ptlistEl = document.getElementById("ptlist"), ptfilterEl = document.getElementById("ptfilter");
+const motionSpeedEl = document.getElementById("motionSpeed");
+let currentTab = "motions";
+let paramRows = [];   // {id, index, range, valEl}
+let partRows = [];    // {id, index, range, valEl, row, prev}
+const tgClick = document.getElementById("tgClick"), tgFollow = document.getElementById("tgFollow");
+const tgReset = document.getElementById("tgReset");
+const tgHarmony = document.getElementById("tgHarmony"), harmonyRow = document.getElementById("harmonyRow");
+let motionResetToken = 0;      // 换模型/新动作时作废旧动作的复位定时器
+
+// 有些动作（如塞利米耶号 touch_drag19）会把几百个参数写进「堕落/雾气」状态，
+// 动作播完后参数不会自己回去，于是后续不管点哪个动作雾气都留在画面上。
+// 复位到 moc 自带的默认值，让每个动作都从干净状态开始、播完也回到常态。
+function resetParams(model) {
+  try {
+    const cm = model.internalModel.coreModel;
+    const P = cm._model.parameters;
+    for (let i = 0; i < P.count; i++) cm.setParameterValueByIndex(i, P.defaultValues[i]);
+    cm.update();
+  } catch (e) {}
+}
+
+// 播动作：先复位（清掉上一个动作的残留），播完后等 motionManager 停稳再复位一次。
+// 有些模型动作播完 mm.playing 仍为 true，所以再加一条按动作时长的兜底复位。
+// 「动作结束自动复位」关掉时保持旧行为（动作末帧姿态会留在画面上）。
+function playMotion(model, group, index) {
+  const seq = ++motionResetToken;
+  const enabled = !tgReset || tgReset.checked;
+  if (enabled) resetParams(model);
+  try { model.motion(group, index, 3); } catch (e) { console.warn("motion failed", group, index, e); return; }
+  if (!enabled) return;
+  const started = performance.now();
+  let done = false, seenPlaying = false;
+  const finish = () => {
+    if (done || seq !== motionResetToken) return;
+    done = true;
+    resetParams(model);
+  };
+  const timer = setInterval(() => {
+    if (seq !== motionResetToken) { clearInterval(timer); return; }   // 已换模型或点了新动作
+    const mm = model.internalModel && model.internalModel.motionManager;
+    if (mm && mm.playing) seenPlaying = true;
+    // 必须真的播过（seenPlaying），否则动作文件还在下载时会被误判成“已结束”
+    if (seenPlaying && performance.now() - started > 400 && (!mm || !mm.playing)) {
+      clearInterval(timer);
+      finish();
+    }
+  }, 150);
+
+  // 兜底：等到动作对象加载后，按它的时长检查一次。
+  // 非循环动作直接复位；循环动作只有在结束时仍把「和谐」参数留在非默认值上，
+  // 才停掉循环并复位（否则像 effect 这类正常循环特效会被误杀）。
+  const wd = setInterval(() => {
+    if (seq !== motionResetToken || done) { clearInterval(wd); return; }
+    const mm = model.internalModel && model.internalModel.motionManager;
+    const arr = mm && mm.motionGroups && mm.motionGroups[group];
+    const motion = arr && arr[index];
+    const dur = motion && (motion._loopDurationSeconds || (motion._motionData && motion._motionData.duration));
+    if (!dur) return;
+    clearInterval(wd);
+    setTimeout(() => {
+      if (seq !== motionResetToken) return;
+      if (motion._isLoop && !harmonyActive(model)) return;  // 干净的循环动作不动它
+      if (motion._isLoop) { try { mm.stopAllMotions(); } catch (e) {} }
+      finish();
+    }, dur * 1000 + 500);
+  }, 200);
+}
+
+// 检查是否还停在「商城和谐 / 雾气和谐」这类参数的非默认值上。
+// 只认固定 ID，避免把普通服装/表情参数当成和谐参数误伤。
+const HARMONY_IDS = ["shop_hx", "shop_hx2"];
+const HARMONY_CHECK_IDS = ["shop_hx", "shop_hx2", "l2d_hx"];
+
+function harmonyActive(model) {
+  try {
+    const cm = model.internalModel.coreModel, P = cm._model.parameters;
+    for (let i = 0; i < P.count; i++) {
+      if (HARMONY_CHECK_IDS.indexOf(P.ids[i]) < 0) continue;
+      if (Math.abs(P.values[i] - P.defaultValues[i]) > 0.001) return true;
+    }
+  } catch (e) {}
+  return false;
+}
+
+function hasHarmony(model) {
+  try {
+    const P = model.internalModel.coreModel._model.parameters;
+    for (let i = 0; i < P.count; i++) if (HARMONY_IDS.indexOf(P.ids[i]) >= 0) return true;
+  } catch (e) {}
+  return false;
+}
+
+// 关掉「和谐层」时，把商城和谐/雾气和谐参数压回默认值。
+// 每帧在 coreModel.update 之前压一次，动作曲线就没办法再把它顶回去。
+function applyHarmonyOff(cm) {
+  const P = cm._model.parameters;
+  for (let i = 0; i < P.count; i++) {
+    if (HARMONY_IDS.indexOf(P.ids[i]) >= 0) cm.setParameterValueByIndex(i, P.defaultValues[i]);
+  }
+}
+
+function setupHarmony(model) {
+  const supported = hasHarmony(model);
+  harmonyRow.style.display = supported ? "flex" : "none";
+  tgHarmony.disabled = !supported;
+  if (!supported) return;
+  const cm = model.internalModel.coreModel;
+  if (!cm.__harmonyGuard) {
+    const orig = cm.update.bind(cm);
+    cm.update = function () {
+      if (!tgHarmony.checked) applyHarmonyOff(cm);
+      return orig();
+    };
+    cm.__harmonyGuard = true;
+  }
+  if (!tgHarmony.checked) applyHarmonyOff(cm);
+}
+
+function showErr(msg) { errBox.style.display = msg ? "block" : "none"; errBox.textContent = msg || ""; }
+
+const ABS_BIN = /\.(moc3|png|webp|cmo3|can3|jpg|jpeg|wav|mp3)$/i;
+function absUrl(src, name, rel) {
+  if (/^https?:/i.test(rel)) return rel;
+  const clean = rel.replace(/^\.\//, "");
+  const isBin = ABS_BIN.test(clean);
+  const base = (src.lfs && isBin && src.media) ? src.media : src.raw;
+  return base + name + "/" + clean;
+}
+
+async function fetchJSON(url, timeout = 20000) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), timeout);
+  try {
+    const r = await fetch(url, { signal: ctl.signal, cache: "force-cache" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return await r.json();
+  } finally { clearTimeout(timer); }
+}
+
+// 把 model3.json 里的相对路径改成绝对 URL，让 pixi 直接从正确源取文件
+function absolutize(json, src, name) {
+  const fr = json.FileReferences || {};
+  if (fr.Moc) fr.Moc = absUrl(src, name, fr.Moc);
+  if (Array.isArray(fr.Textures)) fr.Textures = fr.Textures.map(t => absUrl(src, name, t));
+  for (const k of ["Physics", "Pose", "DisplayInfo", "UserData"]) {
+    if (typeof fr[k] === "string") fr[k] = absUrl(src, name, fr[k]);
+  }
+  if (Array.isArray(fr.Expressions)) fr.Expressions.forEach(e => { if (e && e.File) e.File = absUrl(src, name, e.File); });
+  if (fr.Motions) for (const group of Object.keys(fr.Motions)) {
+    fr.Motions[group].forEach(m => { if (m && m.File) m.File = absUrl(src, name, m.File); });
+  }
+  return json;
+}
+
+// ---------- 本地模型（从游戏客户端解包的皮肤，资源打包在 models_local/<name>/<name>.pack.js） ----------
+const LOCAL_MODELS = ["nabulesi_3", "moluotuofu_2", "kongxiang_2", "nuomandi_2", "aerbien_5", "makesi_2", "aersasi_4", "waerpalaisuo_3"];
+list = [...new Set([...list, ...LOCAL_MODELS])].sort();
+let localPackUrls = [];   // 本地资源生成的 blob URL，切换模型后统一回收
+
+function b64buf(b64) {
+  const bin = atob(b64);
+  const u = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  return u;
+}
+function localBlobUrl(data, mime) {
+  const url = URL.createObjectURL(new Blob([data], { type: mime }));
+  localPackUrls.push(url);
+  return url;
+}
+async function gunzipB64(b64) {
+  if (typeof DecompressionStream === "undefined") throw new Error("当前浏览器不支持解压本地动作数据");
+  const stream = new Blob([b64buf(b64)]).stream().pipeThrough(new DecompressionStream("gzip"));
+  const buf = await new Response(stream).arrayBuffer();
+  return JSON.parse(new TextDecoder().decode(buf));
+}
+async function ensureLocalPack(name) {
+  if (window.L2D_LOCAL_PACKS && window.L2D_LOCAL_PACKS[name]) return window.L2D_LOCAL_PACKS[name];
+  await new Promise((res, rej) => {
+    const s = document.createElement("script");
+    s.src = "models_local/" + name + "/" + name + ".pack.js";
+    s.onload = res;
+    s.onerror = () => rej(new Error("本地资源包缺失：" + s.src));
+    document.head.appendChild(s);
+  });
+  const p = window.L2D_LOCAL_PACKS && window.L2D_LOCAL_PACKS[name];
+  if (!p) throw new Error("本地资源包读取失败：" + name);
+  return p;
+}
+async function loadLocalModel(name) {
+  const pack = await ensureLocalPack(name);
+  const enc = new TextEncoder();
+  const fref = {
+    Moc: localBlobUrl(b64buf(pack.moc3), "application/octet-stream"),
+    Textures: pack.textures.map(t => localBlobUrl(b64buf(t), "image/webp")),
+    Motions: {}
+  };
+  const motions = await gunzipB64(pack.motionsGz);
+  for (const g of (pack.motionOrder || Object.keys(motions))) {
+    motions[g] && (fref.Motions[g] = [{ File: localBlobUrl(enc.encode(JSON.stringify(motions[g])), "application/json") }]);
+  }
+  if (pack.physics) fref.Physics = localBlobUrl(enc.encode(JSON.stringify(pack.physics)), "application/json");
+  if (pack.cdi) fref.DisplayInfo = localBlobUrl(enc.encode(JSON.stringify(pack.cdi)), "application/json");
+  const settings = { Version: 3, Name: name, url: "local://" + name + "/", FileReferences: fref, Groups: pack.groups || [] };
+  return await PIXI.live2d.Live2DModel.from(settings, { autoInteract: false });
+}
+
+// ---------- 动态立绘（Spine 3.8）：资源打包在 spines_local/<name>/<name>.pack.js ----------
+async function ensureSpinePack(name) {
+  if (window.SPINE_LOCAL_PACKS && window.SPINE_LOCAL_PACKS[name]) return window.SPINE_LOCAL_PACKS[name];
+  await new Promise((res, rej) => {
+    const s = document.createElement("script");
+    s.src = "spines_local/" + name + "/" + name + ".pack.js";
+    s.onload = res;
+    s.onerror = () => rej(new Error("动态立绘资源包缺失：" + s.src));
+    document.head.appendChild(s);
+  });
+  const p = window.SPINE_LOCAL_PACKS && window.SPINE_LOCAL_PACKS[name];
+  if (!p) throw new Error("动态立绘资源包读取失败：" + name);
+  return p;
+}
+
+function spineBaseTexture(b64, mime, straight) {
+  return new Promise((res, rej) => {
+    const img = new Image();
+    img.onload = () => {
+      // 多数 Spine 图集贴图已是预乘 Alpha（RGB≤A），Pixi 默认会再乘一次，
+      // 导致阴影/眼睑/嘴周等半透明区域发黑，所以默认声明为 PMA。
+      // 少数皮（图集本身没有 pma 声明、半透明薄纱很多）若按 PMA 解码，
+      // 薄纱、蕾丝会被压到近乎透明，躯干看起来像“部件散开”，这类走直通 Alpha。
+      try {
+        const opts = { scaleMode: PIXI.SCALE_MODES.LINEAR };
+        if (!straight) opts.alphaMode = PIXI.ALPHA_MODES.PMA;
+        res(PIXI.BaseTexture.from(img, opts));
+      }
+      catch (e) { rej(e); }
+    };
+    img.onerror = () => rej(new Error("动态立绘贴图解码失败"));
+    img.src = "data:" + mime + ";base64," + b64;
+  });
+}
+
+async function loadSpineModel(name) {
+  const pack = await ensureSpinePack(name);
+  // 2026-12 起客户端新上的动态立绘换成了 Spine 4.3 二进制，pixi-spine 3.8 读不了，
+  // 走下面的 spine-webgl 4.3 分支；老皮（3.8.99）继续用原来的 PIXI 渲染。
+  if (pack.spineVersion && /^4\./.test(pack.spineVersion)) return await loadSpine43Model(name, pack);
+  const bts = [];
+  const pageMap = {};
+  await Promise.all(pack.pages.map(async p => {
+    const bt = await spineBaseTexture(p.data, p.mime, !!SPINE_STRAIGHT_ALPHA[pack.name]);
+    pageMap[p.key] = bt;
+    bts.push(bt);
+  }));
+  const atlas = new PIXI.spine.TextureAtlas(pack.atlas, (key, cb) => cb(pageMap[key] || null));
+  const loader = new PIXI.spine.AtlasAttachmentLoader(atlas);
+  const data = new PIXI.spine.SkeletonBinary(loader).readSkeletonData(b64buf(pack.skel));
+  const sp = new PIXI.spine.Spine(data);
+  sp._baseTextures = bts;
+  sp._atlas = atlas;
+  sp.autoUpdate = true;
+  const hideList = SPINE_HIDE_SLOTS[pack.name] || [];
+  const ordRule = SPINE_DRAW_AFTER[pack.name];
+  if (hideList.length || ordRule) {
+    const applyHide = () => {
+      hideList.forEach(nm => {
+        const sl = sp.skeleton.findSlot(nm);
+        if (sl) {
+          // 同时在骨架数据和渲染层清掉，避免动画的 AttachmentTimeline 又把备选肢体挂回来
+          if (sp.skeleton.setAttachment) sp.skeleton.setAttachment(nm, null);
+          sl.a = null;
+          sl.hackAttachment = null;
+          sl.color.a = 0;
+          const box = sp.slotContainers && sp.slotContainers[sl.data.index];
+          if (box) box.alpha = 0;
+        }
+      });
+    };
+    const applyOrder = () => {
+      if (!ordRule) return;
+      const sk = sp.skeleton;
+      const anchor = sk.findSlot(ordRule.after);
+      if (!anchor) return;
+      const d = sk.drawOrder.slice();
+      ordRule.slots.forEach(nm => {
+        const sl = sk.findSlot(nm);
+        if (!sl || sl.getAttachment() === null) return;
+        const i = d.indexOf(sl);
+        if (i >= 0) d.splice(i, 1);
+        const pos = d.indexOf(anchor);
+        d.splice(pos < 0 ? d.length : pos + 1, 0, sl);
+      });
+      sk.drawOrder = d;
+    };
+    const origUpdate = sp.update;
+    sp.update = function (dt) {
+      origUpdate.call(this, dt);
+      applyHide();
+      applyOrder();
+    };
+    applyHide();
+    applyOrder();
+  }
+  return sp;
+}
+
+// ---------- 动态立绘（Spine 4.3）：用官方 spine-webgl 4.3 渲染到离屏 canvas，
+// 再把 canvas 当成 PIXI 纹理挂进舞台，这样缩放 / 拖拽 / 居中 / 动作列表都沿用原有逻辑 ----------
+const SPINE43_PX = 1100;   // 离屏渲染最长边；越大越清晰，每帧纹理上传也越贵
+
+function loadSpine43Model(name, pack) {
+  return new Promise((resolve, reject) => {
+    const imgs = {};
+    let ready = 0, done = false;
+    pack.pages.forEach(p => {
+      const im = new Image();
+      im.onload = () => {
+        if (done) return;
+        if (++ready < pack.pages.length) return;
+        done = true;
+        try { resolve(buildSpine43(name, pack, imgs)); } catch (e) { reject(e); }
+      };
+      im.onerror = () => {
+        if (done) return;
+        done = true;
+        reject(new Error("动态立绘贴图解码失败：" + p.key));
+      };
+      im.src = "data:" + p.mime + ";base64," + p.data;
+      imgs[p.key] = im;
+    });
+    if (!pack.pages.length) reject(new Error("动态立绘资源包没有贴图"));
+  });
+}
+
+function buildSpine43(name, pack, imgs) {
+  const glCanvas = document.createElement("canvas");
+  const gl = glCanvas.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: true, preserveDrawingBuffer: true });
+  if (!gl) throw new Error("当前浏览器不支持 WebGL，无法显示 4.3 动态立绘");
+
+  let atlasText = pack.atlas;
+  if (SPINE_STRAIGHT_ALPHA[name]) atlasText = atlasText.replace(/^\s*pma:\s*true\s*$/gm, "pma: false");
+
+  const atlas = new spine.TextureAtlas(atlasText);
+  const missing = [];
+  atlas.pages.forEach(pg => {
+    const im = imgs[pg.name];
+    if (!im) { missing.push(pg.name); return; }
+    pg.setTexture(new spine.GLTexture(gl, im));
+  });
+  if (missing.length) throw new Error("动态立绘缺少贴图：" + missing.join("、"));
+
+  const loader = new spine.AtlasAttachmentLoader(atlas);
+  const skelData = new spine.SkeletonBinary(loader).readSkeletonData(b64buf(pack.skel));
+  const skel = new spine.Skeleton(skelData);
+  const state = new spine.AnimationState(new spine.AnimationStateData(skelData));
+
+  const W = skelData.width || 1000, H = skelData.height || 1000;
+  const ox = skelData.x || 0, oy = skelData.y || 0;
+  const k = SPINE43_PX / Math.max(W, H);
+  glCanvas.width = Math.max(64, Math.round(W * k));
+  glCanvas.height = Math.max(64, Math.round(H * k));
+
+  const scene = new spine.SceneRenderer(glCanvas, gl, false);
+  scene.camera.position.set(ox + W / 2, oy + H / 2, 0);
+  scene.camera.viewportWidth = W;
+  scene.camera.viewportHeight = H;
+
+  const tex = PIXI.Texture.from(glCanvas);
+  try { tex.baseTexture.alphaMode = PIXI.ALPHA_MODES.PMA; } catch (e) {}
+  try { tex.baseTexture.scaleMode = PIXI.SCALE_MODES.LINEAR; } catch (e) {}
+  const sprite = new PIXI.Sprite(tex);
+  sprite.width = W;
+  sprite.height = H;
+
+  const holder = new PIXI.Container();
+  holder.addChild(sprite);
+
+  const idle = skelData.animations.find(a => /^(normal|idle|loop|default)$/i.test(a.name)) || skelData.animations[0];
+  if (idle) state.setAnimation(0, idle.name, true);
+
+  let tPrev = 0, running = true;
+  const tick = () => {
+    if (!running) return;
+    const now = performance.now();
+    const dt = tPrev ? Math.min(0.05, (now - tPrev) / 1000) : 1 / 60;
+    tPrev = now;
+    try {
+      state.update(dt);
+      state.apply(skel);
+      skel.updateWorldTransform(spine.Physics.update);
+      gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      scene.camera.update();
+      scene.begin();
+      scene.drawSkeleton(skel);
+      scene.end();
+      tex.baseTexture.update();
+    } catch (e) {
+      if (!holder._err) {
+        holder._err = String(e && e.stack || e);
+        statusEl.textContent += " · 渲染异常：" + (e && e.message ? e.message : e);
+        console.warn("spine43 tick failed:", e);
+      }
+    }
+    if (!holder._dbg) holder._dbg = true;
+  };
+  // 这个页面里 requestAnimationFrame 会被主循环节流，统一用 setInterval 驱动（≈30fps）
+  const tickTimer = setInterval(tick, 33);
+
+  holder.state = state;
+  holder.spineData = skelData;
+  holder._spine43 = { glCanvas, gl, tex, atlas, scene };
+  holder.destroy43 = function () {
+    running = false;
+    try { clearInterval(tickTimer); } catch (e) {}
+    try { scene.dispose(); } catch (e) {}
+    try { atlas.pages.forEach(pg => { try { pg.texture && pg.texture.dispose && pg.texture.dispose(); } catch (e) {} }); } catch (e) {}
+    try { tex.destroy(true); } catch (e) {}
+    try { const ext = gl.getExtension("WEBGL_lose_context"); ext && ext.loseContext(); } catch (e) {}
+  };
+  return holder;
+}
+
+function destroySpine(sp) {
+  if (!sp) return;
+  try { if (sp.destroy43) sp.destroy43(); } catch (e) {}
+  try { if (sp.parent) sp.parent.removeChild(sp); } catch (e) {}
+  try { sp.destroy({ children: true }); } catch (e) {}
+  (sp._baseTextures || []).forEach(bt => { try { bt.destroy(true); } catch (e) {} });
+  try { sp._atlas && sp._atlas.pages.forEach(p => { try { p.baseTexture && p.baseTexture.destroy(true); } catch (e) {} }); } catch (e) {}
+}
+
+// 动态立绘的动画列表：直接放播放器左侧的「动作」面板
+function buildSpineMotions(sp) {
+  document.querySelectorAll(".mtab").forEach(b => {
+    b.disabled = b.dataset.tab !== "motions";
+  });
+  mlistEl.innerHTML = "";
+  mfilterEl.value = "";
+  const names = (sp.spineData.animations || []).map(a => a.name);
+  const row = document.createElement("div");
+  row.className = "mrow";
+  names.forEach(nm => {
+    const b = document.createElement("button");
+    b.className = "mo";
+    b.textContent = nm;
+    b.title = "播放动画：" + nm;
+    b.onclick = () => {
+      try { sp.state.setAnimation(0, nm, true); statusEl.textContent = " · 播放：" + nm; }
+      catch (e) { showErr("播放失败：" + (e && e.message ? e.message : e)); }
+    };
+    row.appendChild(b);
+  });
+  mlistEl.appendChild(row);
+  mcntEl.textContent = names.length ? names.length + " 个动画" : "无动画";
+  motionsEl.hidden = false;
+  setMotionTab("motions");
+}
+
+async function loadFrom(name, src) {
+  if (src.local) return await loadLocalModel(name);
+  const m3url = src.raw + name + "/" + name + ".model3.json";
+  const opt = { autoInteract: false };   // 点击/跟随都由下面的开关接管，默认不自动响应
+  if (!src.lfs) {
+    // 旧库全是普通文件，直接把 URL 交给 pixi，让它自己解决相对路径
+    return await PIXI.live2d.Live2DModel.from(m3url, opt);
+  }
+  const m3 = await fetchJSON(m3url, 25000);
+  absolutize(m3, src, name);
+  m3.url = m3url; // pixi 要求 settings 里有 url 字段
+  return await PIXI.live2d.Live2DModel.from(m3, opt);
+}
+
+// 彻底释放上一个模型：网格、贴图、moc3 内存都还回去，避免越点越卡
+function destroyModel(m) {
+  if (!m) return;
+  try { if (m.parent) m.parent.removeChild(m); } catch (e) {}
+  try { m.internalModel && m.internalModel.destroy && m.internalModel.destroy(); } catch (e) {}
+  try {
+    if (Array.isArray(m.textures)) m.textures.forEach(t => { try { t.destroy(true); } catch (e) {} });
+  } catch (e) {}
+  try { m.destroy({ children: true, texture: true, baseTexture: true }); } catch (e) {}
+}
+
+async function disposeCurrent() {
+  motionResetToken++;
+  const m = current;
+  const kind = currentKind;
+  current = null;
+  currentKind = "";
+  motionsEl.hidden = true;
+  mlistEl.innerHTML = "";
+  plistEl.innerHTML = "";
+  ptlistEl.innerHTML = "";
+  paramRows = [];
+  partRows = [];
+  if (m) {
+    if (kind === "spine") destroySpine(m);
+    else destroyModel(m);
+    app.renderer.render(app.stage);   // 立刻把空画面刷出来
+  }
+  if (localPackUrls.length) {
+    localPackUrls.forEach(u => { try { URL.revokeObjectURL(u); } catch (e) {} });
+    localPackUrls = [];
+  }
+}
+
+function motionDefs(model) {
+  const mm = model && model.internalModel && model.internalModel.motionManager;
+  return (mm && mm.definitions) || {};
+}
+
+function buildMotions(model) {
+  document.querySelectorAll(".mtab").forEach(b => { b.disabled = false; });
+  const defs = motionDefs(model);
+  const groups = Object.keys(defs).filter(g => Array.isArray(defs[g]) && defs[g].length);
+  mlistEl.innerHTML = "";
+  mfilterEl.value = "";
+  let total = 0;
+  const row = document.createElement("div");
+  row.className = "mrow";
+  groups.forEach(g => {
+    defs[g].forEach((d, i) => {
+      total++;
+      const b = document.createElement("button");
+      b.className = "mo";
+      b.textContent = defs[g].length > 1 ? g + " " + (i + 1) : g;
+      b.title = g + " / " + ((d && d.File) || "");
+      b.onclick = () => playMotion(model, g, i);
+      row.appendChild(b);
+    });
+  });
+  mlistEl.appendChild(row);
+  motionsEl.hidden = false;
+  applyMotionFilter();
+  setMotionTab(currentTab);
+}
+
+function applyMotionFilter() {
+  const q = (mfilterEl.value || "").trim().toLowerCase();
+  mlistEl.querySelectorAll("button.mo").forEach(b => {
+    const hay = ((b.textContent || "") + " " + (b.title || "")).toLowerCase();
+    b.style.display = (!q || hay.indexOf(q) >= 0) ? "" : "none";
+  });
+  if (currentTab === "motions") updateTabCount();
+}
+
+function applyRowFilter(container, q) {
+  q = (q || "").trim().toLowerCase();
+  container.querySelectorAll(".prow").forEach(row => {
+    row.style.display = (!q || (row.dataset.name || "").indexOf(q) >= 0) ? "" : "none";
+  });
+}
+
+function updateTabCount() {
+  if (!current) { mcntEl.textContent = ""; return; }
+  try {
+    if (currentTab === "params") mcntEl.textContent = paramRows.length + " 项";
+    else if (currentTab === "parts") mcntEl.textContent = partRows.length + " 个";
+    else {
+      const all = mlistEl.querySelectorAll("button.mo");
+      const total = all.length;
+      const shown = Array.prototype.filter.call(all, b => b.style.display !== "none").length;
+      mcntEl.textContent = total ? (shown === total ? total + " 个" : shown + "/" + total) : "无动作";
+    }
+  } catch (e) { mcntEl.textContent = ""; }
+}
+
+function setMotionTab(tab) {
+  currentTab = tab || "motions";
+  document.querySelectorAll(".mtab").forEach(b => b.classList.toggle("on", b.dataset.tab === currentTab));
+  document.getElementById("mpanelMotions").hidden = currentTab !== "motions";
+  document.getElementById("mpanelParams").hidden = currentTab !== "params";
+  document.getElementById("mpanelParts").hidden = currentTab !== "parts";
+  updateTabCount();
+}
+
+// 参数 / 部件的中文显示名：常见 Cubism / 碧蓝命名做意译，查不到时保留原 ID 前缀。
+const PARAM_CN_EXACT = {
+  "ParamAngleX": "头部X", "ParamAngleY": "头部Y", "ParamAngleZ": "头部Z",
+  "ParamBodyAngleX": "身体X", "ParamBodyAngleY": "身体Y", "ParamBodyAngleZ": "身体Z",
+  "ParamBreath": "呼吸",
+  "ParamEyeBallX": "眼球X", "ParamEyeBallY": "眼球Y",
+  "ParamEyeLOpen": "左眼开合", "ParamEyeROpen": "右眼开合",
+  "ParamEyeLSmile": "左眼微笑", "ParamEyeRSmile": "右眼微笑",
+  "ParamBrowLY": "左眉Y", "ParamBrowRY": "右眉Y", "ParamBrowLX": "左眉X", "ParamBrowRX": "右眉X",
+  "PARAM_BROW_L_Y": "左眉Y", "PARAM_BROW_R_Y": "右眉Y", "PARAM_BROW_L_X": "左眉X", "PARAM_BROW_R_X": "右眉X",
+  "PARAM_eyebrow_Change": "眉毛变化", "PARAM_Smile_eye": "笑眼", "PARAM_Angry_eye": "怒眼",
+  "PARAM_EYE_L_OPEN": "左眼开合", "PARAM_EYE_R_OPEN": "右眼开合",
+  "PARAM_MOUTH_FORM": "嘴形", "PARAM_MOUTH_OPEN_Y": "张嘴", "PARAM_Mouth": "嘴", "PARAM_Mouth_Angle": "嘴角角度",
+  "PARAM_CHEEK": "脸颊",
+  "ParamMouthOpenY": "张嘴", "ParamMouthForm": "嘴形", "ParamMouthForm2": "嘴形2",
+  "ParamCheek": "脸颊", "ParamBustX": "胸部X", "ParamBustY": "胸部Y",
+  "ParamHairFront": "前发", "ParamHairSide": "侧发", "ParamHairBack": "后发",
+  "PARAM_ANGLE_X": "头部X", "PARAM_ANGLE_Y": "头部Y", "PARAM_ANGLE_Z": "头部Z",
+  "PARAM_BODY_ANGLE_X": "身体X", "PARAM_BODY_ANGLE_Y": "身体Y", "PARAM_BODY_ANGLE_Z": "身体Z",
+  "PARAM_BREATH": "呼吸", "PARAM_BUST_ANGLE_X": "胸部X", "PARAM_BUST_ANGLE_Y": "胸部Y",
+  "shop_hx": "商城和谐", "shop_hx2": "商城和谐2", "l2d_hx": "和谐层"
+};
+const PARAM_CN_LOWER = {};
+Object.keys(PARAM_CN_EXACT).forEach(k => { PARAM_CN_LOWER[k.toLowerCase()] = PARAM_CN_EXACT[k]; });
+const PARAM_SUFFIX_RULES = [
+  [/^ParamAngleX(\d*)$/i, "头部X"], [/^ParamAngleY(\d*)$/i, "头部Y"], [/^ParamAngleZ(\d*)$/i, "头部Z"],
+  [/^ParamBodyAngleX(\d*)$/i, "身体X"], [/^ParamBodyAngleY(\d*)$/i, "身体Y"], [/^ParamBodyAngleZ(\d*)$/i, "身体Z"],
+  [/^ParamEyeRSmile(\d*)$/i, "右眼微笑"], [/^ParamEyeLSmile(\d*)$/i, "左眼微笑"],
+  [/^ParamEyeROpen(\d*)$/i, "右眼开合"], [/^ParamEyeLOpen(\d*)$/i, "左眼开合"],
+  [/^ParamEyeBallX(\d*)$/i, "眼球X"], [/^ParamEyeBallY(\d*)$/i, "眼球Y"],
+  [/^ParamMouthForm(\d*)$/i, "嘴形"], [/^ParamMouthOpenY(\d*)$/i, "张嘴"],
+  [/^ParamHairFront(\d*)$/i, "前发"], [/^ParamHairSide(\d*)$/i, "侧发"], [/^ParamHairBack(\d*)$/i, "后发"],
+  [/^MouthPuker(\d*)$/i, "嘴部"], [/^ParamHair(\w+?)(\d*)$/i, "头发"],
+  [/^Paramdaijikuangweizhi(\d*)$/i, "待机框位置"], [/^ParamqteSQ(\d*)$/i, "QTE SQ"],
+  [/^touch_drag(\d*)$/i, "拖拽"], [/^touchdrag(\d*)$/i, "拖拽"],
+  [/^Limit_box(\d*)$/i, "限制框"], [/^baishoutao(\d*)$/i, "白手套"],
+  [/^All_X(\d*)$/i, "整体X"], [/^All_Y(\d*)$/i, "整体Y"], [/^All_Angle(\d*)$/i, "整体角度"], [/^All_Size(\d*)$/i, "整体大小"],
+  [/^Param(\d+)$/i, "参数"]
+];
+const PARAM_TOKEN_CN = {
+  PARAM: "", ANGLE: "角度", BODY: "身体", BUST: "胸部", BREATH: "呼吸",
+  BROW: "眉毛", EYEBROW: "眉毛", EYE: "眼睛", MOUTH: "嘴", CHEEK: "脸颊",
+  SMILE: "微笑", ANGRY: "生气", OPEN: "开合", FORM: "形状", CHANGE: "变化",
+  HEAD: "头", NECK: "脖子", ARM: "手臂", HAND: "手", HAIR: "头发",
+  FRONT: "前", SIDE: "侧", BACK: "后", LEG: "腿", SKIRT: "裙子",
+  RIBBON: "缎带", HAT: "帽子", SHOE: "鞋", WING: "翅膀", SIZE: "大小", ALL: "全部",
+  L: "左", R: "右", X: "X", Y: "Y", Z: "Z"
+};
+function cnParam(id) {
+  const s = String(id);
+  const exact = PARAM_CN_LOWER[s.toLowerCase()];
+  if (exact) return exact;
+  for (const [re, label] of PARAM_SUFFIX_RULES) {
+    const m = s.match(re);
+    if (m) {
+      if (label === "参数") return "参数" + (m[m.length - 1] || "");
+      return label.replace("$1", m[1] || "") + (m[m.length - 1] || "");
+    }
+  }
+  // PARAM_ANGLE_X 这类下划线命名：逐段翻成中文，全部认识才用，避免半中半英
+  const toks = s.replace(/^PARAM_/i, "").split("_").filter(Boolean);
+  if (toks.length && toks.every(t => PARAM_TOKEN_CN[t.toUpperCase()] !== undefined)) {
+    const label = toks.map(t => PARAM_TOKEN_CN[t.toUpperCase()]).join("");
+    if (label) return label;
+  }
+  return "参数 " + s;
+}
+
+const PART_CN_EXACT = {
+  "Part": "部件", "seabird_L": "海鸟左", "seabird_R": "海鸟右",
+  "seabird_MA": "海鸟中A", "seabird_MB": "海鸟中B", "seabird_MC": "海鸟中C", "seabird_MD": "海鸟中D"
+};
+const PART_TOKEN_CN = {
+  BODY: "身体", HAIR_BACK: "后发", HAIR_SIDE: "侧发", HAIR_FRONT: "前发",
+  EAR: "耳朵", NOSE: "鼻子", MOUTH: "嘴", BROW: "眉毛", EYE_BALL: "眼球", EYE: "眼睛",
+  FACE: "脸", NECK: "脖子", ARM: "手臂", HAND: "手", LEG: "腿", SKIRT: "裙子",
+  CLOTH: "衣服", RIBBON: "缎带", HAT: "帽子", SHOE: "鞋", WING: "翅膀"
+};
+function cnPart(id) {
+  const s = String(id);
+  if (PART_CN_EXACT[s]) return PART_CN_EXACT[s];
+  if (/^Part\d*$/i.test(s)) return "部件" + s.replace(/^Part/i, "");
+  const mesh = s.match(/^ArtMesh(\d+)_Skinning(\d+)$/i);
+  if (mesh) return "网格" + mesh[1] + "-蒙皮" + mesh[2];
+  const parts = s.match(/^PARTS?_\d+_?(.+?)(?:_\d+)?$/i);
+  if (parts) {
+    const token = parts[1].toUpperCase();
+    if (PART_TOKEN_CN[token]) return PART_TOKEN_CN[token];
+    for (const k of Object.keys(PART_TOKEN_CN)) {
+      if (token.indexOf(k) >= 0) return PART_TOKEN_CN[k];
+    }
+  }
+  return "部件 " + s;
+}
+
+function buildParams(model) {
+  paramRows = [];
+  plistEl.innerHTML = "";
+  pfilterEl.value = "";
+  try {
+    const cm = model.internalModel.coreModel, P = cm._model.parameters;
+    for (let i = 0; i < P.count; i++) {
+      const id = String(P.ids[i]);
+      let min = Number(P.minimumValues[i]), max = Number(P.maximumValues[i]);
+      const def = Number(P.defaultValues[i]), val = Number(P.values[i]);
+      if (!isFinite(min)) min = 0;
+      if (!isFinite(max) || max <= min) max = min + 1;
+      const step = Math.max(0.001, Math.min(0.01, (max - min) / 100));
+      const row = document.createElement("div");
+      row.className = "prow";
+      const cn = cnParam(id);
+      row.dataset.name = (cn + " " + id).toLowerCase();
+      const name = document.createElement("div");
+      name.className = "pname";
+      name.textContent = cn;
+      name.title = id;
+      const valEl = document.createElement("div");
+      valEl.className = "pval";
+      valEl.textContent = val.toFixed(2);
+      const ctl = document.createElement("div");
+      ctl.className = "pctl";
+      const rst = document.createElement("button");
+      rst.className = "prst";
+      rst.textContent = "↺";
+      rst.title = "恢复默认值 " + def.toFixed(2);
+      ctl.appendChild(rst);
+      const range = document.createElement("input");
+      range.type = "range";
+      range.min = String(min); range.max = String(max); range.step = String(step); range.value = String(val);
+      range.title = id + "  [" + min.toFixed(2) + ", " + max.toFixed(2) + "]";
+      const setVal = v => {
+        v = Math.max(min, Math.min(max, Number(v)));
+        range.value = String(v);
+        valEl.textContent = v.toFixed(2);
+        cm.setParameterValueById(id, v);
+        cm.update();
+      };
+      range.oninput = () => setVal(range.value);
+      rst.onclick = () => setVal(def);
+      row.appendChild(name); row.appendChild(valEl); row.appendChild(ctl); row.appendChild(range);
+      plistEl.appendChild(row);
+      paramRows.push({ id, index: i, range, valEl });
+    }
+  } catch (e) {}
+  applyRowFilter(plistEl, pfilterEl.value);
+}
+
+function buildParts(model) {
+  partRows = [];
+  ptlistEl.innerHTML = "";
+  ptfilterEl.value = "";
+  try {
+    const cm = model.internalModel.coreModel, parts = cm._model.parts;
+    for (let i = 0; i < parts.count; i++) {
+      const id = String(parts.ids[i]);
+      const val = Number(parts.opacities[i]);
+      const row = document.createElement("div");
+      row.className = "prow";
+      const cn = cnPart(id);
+      row.dataset.name = (cn + " " + id).toLowerCase();
+      const name = document.createElement("div");
+      name.className = "pname";
+      name.textContent = cn;
+      name.title = id;
+      const valEl = document.createElement("div");
+      valEl.className = "pval";
+      valEl.textContent = val.toFixed(2);
+      const ctl = document.createElement("div");
+      ctl.className = "pctl";
+      const eye = document.createElement("button");
+      eye.className = "prst eye";
+      eye.textContent = val > 0.001 ? "◉" : "○";
+      eye.title = "显示 / 隐藏该部件";
+      const rst = document.createElement("button");
+      rst.className = "prst";
+      rst.textContent = "↺";
+      rst.title = "恢复初始透明度 " + val.toFixed(2);
+      ctl.appendChild(eye); ctl.appendChild(rst);
+      const range = document.createElement("input");
+      range.type = "range"; range.min = "0"; range.max = "1"; range.step = "0.01"; range.value = String(val);
+      range.title = id;
+      const setVal = v => {
+        v = Math.max(0, Math.min(1, Number(v)));
+        range.value = String(v);
+        valEl.textContent = v.toFixed(2);
+        cm.setPartOpacityById(id, v);
+        row.classList.toggle("off", v <= 0.001);
+        eye.textContent = v > 0.001 ? "◉" : "○";
+        cm.update();
+      };
+      const info = { id, index: i, range, valEl, row, prev: val };
+      range.oninput = () => setVal(range.value);
+      eye.onclick = () => {
+        if (Number(range.value) > 0.001) { info.prev = Number(range.value); setVal(0); }
+        else setVal(info.prev > 0.001 ? info.prev : 1);
+      };
+      rst.onclick = () => setVal(val);
+      row.appendChild(name); row.appendChild(valEl); row.appendChild(ctl); row.appendChild(range);
+      ptlistEl.appendChild(row);
+      partRows.push(info);
+    }
+  } catch (e) {}
+  applyRowFilter(ptlistEl, ptfilterEl.value);
+}
+
+// 参数/部件被动作曲线改动后，滑杆位置定期跟着走（正在拖的那一根不抢）
+setInterval(() => {
+  if (!current || currentKind !== "l2d") return;
+  try {
+    const cm = current.internalModel.coreModel;
+    if (currentTab === "params") {
+      const P = cm._model.parameters;
+      paramRows.forEach(r => {
+        if (document.activeElement === r.range) return;
+        const v = Number(P.values[r.index]);
+        if (isFinite(v) && Math.abs(Number(r.range.value) - v) > 0.005) {
+          r.range.value = String(v);
+          r.valEl.textContent = v.toFixed(2);
+        }
+      });
+    } else if (currentTab === "parts") {
+      const parts = cm._model.parts;
+      partRows.forEach(r => {
+        if (document.activeElement === r.range) return;
+        const v = Number(parts.opacities[r.index]);
+        if (isFinite(v) && Math.abs(Number(r.range.value) - v) > 0.005) {
+          r.range.value = String(v);
+          r.valEl.textContent = v.toFixed(2);
+          r.row.classList.toggle("off", v <= 0.001);
+        }
+      });
+    }
+  } catch (e) {}
+}, 500);
+
+document.querySelectorAll(".mtab").forEach(b => b.addEventListener("click", () => setMotionTab(b.dataset.tab)));
+mfilterEl.addEventListener("input", applyMotionFilter);
+pfilterEl.addEventListener("input", () => applyRowFilter(plistEl, pfilterEl.value));
+ptfilterEl.addEventListener("input", () => applyRowFilter(ptlistEl, ptfilterEl.value));
+motionSpeedEl.addEventListener("change", () => {
+  const v = Number(motionSpeedEl.value) || 1;
+  if (currentKind === "spine" && current && current.state) current.state.timeScale = v;
+  else app.ticker.speed = v;
+});
+document.getElementById("fitView").addEventListener("click", () => { try { current._fit(); } catch (e) {} });
+document.getElementById("centerView").addEventListener("click", () => {
+  if (!current) return;
+  if (currentKind === "spine") {
+    const b = current._bounds || { x: 0, y: 0, width: 1, height: 1 };
+    current.x = (app.renderer.width - b.width * current.scale.x) / 2 - b.x * current.scale.x;
+    current.y = (app.renderer.height - b.height * current.scale.y) / 2 - b.y * current.scale.y;
+    return;
+  }
+  const iw = current.internalModel.width, ih = current.internalModel.height;
+  current.x = (app.renderer.width - iw * current.scale.x) / 2;
+  current.y = (app.renderer.height - ih * current.scale.y) / 2;
+});
+document.getElementById("resetView").addEventListener("click", () => {
+  if (!current) return;
+  current.rotation = 0;
+  try { current._fit(); } catch (e) {}
+});
+
+async function loadModel(name, srcIdx = 0) {
+  if (!name) return;
+  const seq = ++loadSeq;
+  currentId = name;
+  showErr("");
+  emptyEl.hidden = true;
+  nameEl.textContent = dispName(name);
+  statusEl.textContent = " · 载入中…";
+  await disposeCurrent();          // 先清掉上一个，加载前后都只有一份资源
+  if (SPINE_MODELS.includes(name)) { await loadSpineInto(name, seq); return; }
+  let lastErr = null;
+  const attempts = [];
+  for (let i = srcIdx; i < SOURCES.length; i++) {
+    if (SOURCES[i].local && !LOCAL_MODELS.includes(name)) continue;   // 本地源只服务本地模型
+    try {
+      const model = await loadFrom(name, SOURCES[i]);
+      if (seq !== loadSeq) { destroyModel(model); return; }  // 已被后来的点击取代
+      current = model;
+      currentKind = "l2d";
+      currentSrc = SOURCES[i];
+      window.__model = model;   // 调试入口：控制台可直接看 coreModel 状态
+      app.stage.addChild(model);
+
+      const fit = () => {
+        const w = app.renderer.width, h = app.renderer.height;
+        const iw = model.internalModel.width || 1, ih = model.internalModel.height || 1;
+        const s = Math.min(w / iw, h / ih) * 0.7;
+        model.scale.set(s);
+        model.anchor.set(0, 0);
+        model.x = (w - iw * s) / 2;
+        model.y = (h - ih * s) / 2;
+        window.__dbg = { iw, ih, s, x: model.x, y: model.y, tex: model.textures ? model.textures.map(t => !!t.valid) : null, kids: app.stage.children.length };
+      };
+      model._fit = fit;
+      fit();
+      app.renderer.render(app.stage);
+      window.onresize = fit;
+      buildMotions(model);
+      buildParams(model);
+      buildParts(model);
+      setMotionTab(currentTab);
+      setupHarmony(model);
+      if (!tgFollow.checked) { try { model.internalModel.focusController.focus(0, 0, true); } catch (e) {} }
+      statusEl.textContent = SOURCES[i].local ? " · 已载入（本地）" : (i === 0 ? " · 已载入" : " · 已载入（备用源）");
+      if (location.search.includes("debug")) statusEl.textContent += " · " + JSON.stringify(window.__dbg);
+      return;
+    } catch (e) {
+      lastErr = e;
+      attempts.push(SOURCES[i].id + ": " + (e && e.message ? e.message : e));
+      console.warn(name, "source", SOURCES[i].id, "failed:", e && e.message);
+    }
+  }
+  if (seq !== loadSeq) return;
+  statusEl.textContent = " · 失败";
+  showErr("「" + name + "」加载失败。\n" + (attempts.length ? attempts.join(" / ") : "") +
+          "\n\n已依次尝试新库/旧库。若只是个别模型，多半是仓库里这条记录本身缺文件；\n点一下「同步 GitHub 清单」可刷新目录。");
+}
+
+// 动态立绘载入后的布局与动画初始化
+async function loadSpineInto(name, seq) {
+  try {
+    const sp = await loadSpineModel(name);
+    if (seq !== loadSeq) { destroySpine(sp); return; }
+    current = sp;
+    currentKind = "spine";
+    currentSrc = null;
+    window.__spine = sp;
+    app.stage.addChild(sp);
+    const b = sp.getLocalBounds();
+    const fit = () => {
+      const w = app.renderer.width, h = app.renderer.height;
+      const s = Math.min(w / (b.width || 1), h / (b.height || 1)) * 0.9;
+      sp.scale.set(s);
+      sp.x = (w - b.width * s) / 2 - b.x * s;
+      sp.y = (h - b.height * s) / 2 - b.y * s;
+    };
+    sp._bounds = b;
+    sp._fit = fit;
+    fit();
+    app.renderer.render(app.stage);
+    window.onresize = fit;
+    buildSpineMotions(sp);
+    const anims = sp.spineData.animations || [];
+    const idle = anims.find(a => /^(normal|idle|loop|default)$/i.test(a.name)) || anims[0];
+    if (idle) { try { sp.state.setAnimation(0, idle.name, true); } catch (e) {} }
+    statusEl.textContent = " · 已载入（动态立绘 · 本地）";
+  } catch (e) {
+    console.warn(name, "spine failed:", e);
+    statusEl.textContent = " · 失败";
+    showErr("「" + name + "」动态立绘加载失败。\n" + (e && e.message ? e.message : e) +
+            "\n\n请确认 spines_local/" + name + "/" + name + ".pack.js 存在。");
+  }
+}
+
+// 中文显示名：舰船名 · 皮肤名；没有皮肤名（原皮）显示「（原皮）」
+function dispName(id) {
+  const n = NAMES[id];
+  if (!n) return id;
+  let s = n[0] + (n[1] ? " · " + n[1] : "（原皮）");
+  if (n[4]) s += " · 和谐";
+  return s;
+}
+// 副行：拼音文件夹名 + 英文舰船名/皮肤名（有才显示），也用于搜索
+function dispSub(id) {
+  const n = NAMES[id];
+  if (!n) return id;
+  const en = [n[2], n[1] ? n[3] : ""].filter(Boolean).join(" · ");
+  return id + (en ? " · " + en : "");
+}
+function dispSearch(id) {
+  const n = NAMES[id];
+  const raw = n ? (id + " " + n.join(" ")) : id;
+  // 去掉英文重音符号，输入 Taiho 也能搜到 IJN Taihō
+  return raw.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+
+// 皮肤上线日期：hx（和谐）沿用同名原版
+function releaseDate(id) {
+  return RELEASE[id] || RELEASE[id.replace(/_hx$/, "")] || "";
+}
+function dateRank(id) {
+  const d = releaseDate(id);
+  if (d) return d;
+  // 有皮肤名却没日期：多半是刚上游新增的，排最前；原皮（name 表里皮肤名为空）排最后
+  const n = NAMES[id];
+  return (n && !n[1]) ? "" : "9999-12-31";
+}
+
+function renderList(filter = "") {
+  const box = document.getElementById("list");
+  box.innerHTML = "";
+  const f = filter.trim().toLowerCase();
+  const mode = (document.getElementById("sortsel") || {}).value || "date";
+  const arr = list.filter(x => dispSearch(x).includes(f));
+  if (mode === "date") {
+    arr.sort((a, b) => {
+      const ra = dateRank(a), rb = dateRank(b);
+      if (ra !== rb) return rb.localeCompare(ra);   // 日期倒序，空串自然沉底
+      return a.localeCompare(b);
+    });
+  } else {
+    arr.sort((a, b) => a.localeCompare(b));
+  }
+  let n = 0;
+  arr.forEach(name => {
+    n++;
+    const d = document.createElement("div");
+    d.className = "item"; d.dataset.id = name;
+    const date = releaseDate(name);
+    d.title = dispName(name) + "\n" + dispSub(name) + (date ? "\n上线 " + date : "\n上线日期未收录");
+    const top = document.createElement("div");
+    top.className = "top";
+    const nm = document.createElement("span");
+    nm.className = "nm"; nm.textContent = dispName(name);
+    top.appendChild(nm);
+    if (date) {
+      const dt = document.createElement("span");
+      dt.className = "dt"; dt.textContent = date;
+      top.appendChild(dt);
+    }
+    if (LOCAL_MODELS.includes(name)) {
+      const lb = document.createElement("span");
+      lb.className = "loc"; lb.textContent = "本地";
+      top.appendChild(lb);
+    } else if (SPINE_MODELS.includes(name)) {
+      const lb = document.createElement("span");
+      lb.className = "loc sp"; lb.textContent = "动态";
+      top.appendChild(lb);
+    }
+    const sub = document.createElement("div");
+    sub.className = "sub"; sub.textContent = dispSub(name);
+    d.append(top, sub);
+    d.onclick = () => {
+      document.querySelectorAll(".item.active").forEach(x => x.classList.remove("active"));
+      d.classList.add("active");
+      loadModel(name);
+    };
+    box.appendChild(d);
+  });
+  cntEl.textContent = "共 " + list.length + " 个模型" + (f ? "（匹配 " + n + "）" : "");
+}
+
+function select(name, srcIdx = 0) {
+  const el = [...document.querySelectorAll(".item")].find(x => x.dataset.id === name);
+  if (el) { el.classList.add("active"); el.scrollIntoView({ block: "center" }); }
+  loadModel(name, srcIdx);
+}
+
+// ---------- 同步 GitHub 文件树 ----------
+async function syncList(silent = false) {
+  const btn = document.getElementById("sync");
+  if (!silent) { btn.disabled = true; btn.textContent = "同步中…"; }
+  try {
+    const j = await fetchJSON("https://api.github.com/repos/bungaku-moe/AzurLaneLive2D/git/trees/main?recursive=1", 25000);
+    const names = (j.tree || []).filter(x => /^Live2D\/[^\/]+\/[^\/]+\.model3\.json$/.test(x.path))
+      .map(x => x.path.split("/")[1]);
+    const uniq = [...new Set(names)].sort();
+    if (!uniq.length) throw new Error("返回清单为空");
+    const added = uniq.filter(x => !list.includes(x));
+    list = [...new Set([...uniq, ...LOCAL_MODELS, ...SPINE_MODELS])].sort();
+    renderList(document.getElementById("q").value);
+    btn.textContent = "↻ 已同步 " + new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" })
+      + (added.length ? "（新增 " + added.length + "）" : "");
+    if (added.length) console.log("新增模型：", added.join(", "));
+  } catch (e) {
+    btn.textContent = "↻ 同步失败，点此重试";
+    if (!silent) showErr("同步清单失败：" + e.message + "\nGitHub API 有每小时 60 次的匿名限额，稍后再试。");
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+document.getElementById("sync").onclick = () => syncList(false);
+qEl.addEventListener("input", e => renderList(e.target.value));
+
+const sortselEl = document.getElementById("sortsel");
+try {
+  const s = localStorage.getItem("l2d_sort");
+  if (s === "name" || s === "date") sortselEl.value = s;
+} catch (e) {}
+sortselEl.addEventListener("change", () => {
+  try { localStorage.setItem("l2d_sort", sortselEl.value); } catch (e) {}
+  renderList(document.getElementById("q").value);
+});
+
+tgFollow.addEventListener("change", () => {
+  if (!current || currentKind !== "l2d") return;
+  if (!tgFollow.checked) { try { current.internalModel.focusController.focus(0, 0); } catch (e) {} }
+});
+
+try {
+  if (localStorage.getItem("l2d_reset") === "0") tgReset.checked = false;
+} catch (e) {}
+tgReset.addEventListener("change", () => {
+  try { localStorage.setItem("l2d_reset", tgReset.checked ? "1" : "0"); } catch (e) {}
+  motionResetToken++;   // 关掉时取消还没执行的复位，也不再补复位
+});
+
+tgHarmony.checked = false;   // 默认不勾选：不显示和谐雾气/遮挡
+tgHarmony.addEventListener("change", () => {
+  if (!current || currentKind !== "l2d" || !hasHarmony(current)) return;
+  if (!tgHarmony.checked) {
+    const cm = current.internalModel.coreModel;
+    applyHarmonyOff(cm);
+    try { cm.update(); } catch (e) {}
+    motionResetToken++;   // 关掉和谐层后不再让旧定时器动参数
+  } else {
+    // 勾选时重载当前模型，恢复到皮肤原本的和谐状态
+    const id = currentId;
+    if (id) loadModel(id);
+  }
+});
+
+function canvasPoint(e) {
+  const r = app.view.getBoundingClientRect();
+  return {
+    x: (e.clientX - r.left) * (app.renderer.width / r.width),
+    y: (e.clientY - r.top) * (app.renderer.height / r.height)
+  };
+}
+
+// 拖动模型：在画布上按住拖动即可挪位置；换模型时会重新回到正中央
+const drag = { on: false, id: null, sx: 0, sy: 0, ox: 0, oy: 0, moved: false };
+app.view.style.cursor = "grab";
+
+app.view.addEventListener("pointerdown", e => {
+  if (!current || e.button !== 0) return;
+  const p = canvasPoint(e);
+  drag.on = true; drag.id = e.pointerId; drag.moved = false;
+  drag.sx = p.x; drag.sy = p.y; drag.ox = current.x; drag.oy = current.y;
+  try { app.view.setPointerCapture(e.pointerId); } catch (err) {}
+  app.view.style.cursor = "grabbing";
+});
+
+function endDrag(e) {
+  if (!drag.on || (e && e.pointerId !== drag.id)) return;
+  drag.on = false;
+  app.view.style.cursor = "grab";
+  try { app.view.releasePointerCapture(drag.id); } catch (err) {}
+}
+app.view.addEventListener("pointerup", endDrag);
+app.view.addEventListener("pointercancel", endDrag);
+
+// 头部跟随：默认开启。方向由模型中心指向鼠标，走库里的 focusController，带缓动。
+app.view.addEventListener("pointermove", e => {
+  if (!current) return;
+  if (drag.on && e.pointerId === drag.id) {
+    const p = canvasPoint(e);
+    const dx = p.x - drag.sx, dy = p.y - drag.sy;
+    if (Math.abs(dx) > 3 || Math.abs(dy) > 3) drag.moved = true;
+    current.x = drag.ox + dx;
+    current.y = drag.oy + dy;
+    return;
+  }
+  if (!tgFollow.checked) return;
+  if (currentKind !== "l2d") return;
+  const p = canvasPoint(e);
+  try { current.focus(p.x, p.y); } catch (err) {}
+});
+
+// ---------- 点击命中判定 ----------
+// 碧蓝的 model3.json 基本都不写 HitAreas，而 pixi-live2d-display 的 hitTest
+// 只看 HitAreas，所以对这类模型永远返回空（这就是开关打开也不触发的根因）。
+// 这里改成直接对绘制层做几何命中：从最上层往下找第一个三角形包住点击点的
+// drawable，判定“点中了模型”，再按点击点在角色整体高度上的比例匹配动作组。
+const hitInfoEl = document.getElementById("hitinfo");
+
+function toModelPoint(clientX, clientY) {
+  const r = app.view.getBoundingClientRect();
+  const p = new PIXI.Point(clientX - r.left, clientY - r.top);
+  const local = current.toLocal(p, null, p);                                   // 画布容器坐标
+  return current.internalModel.localTransform.applyInverse(local, new PIXI.Point()); // 模型坐标
+}
+
+function inTriangle(px, py, ax, ay, bx, by, cx, cy) {
+  const d1 = (px - bx) * (ay - by) - (ax - bx) * (py - by);
+  const d2 = (px - cx) * (by - cy) - (bx - cx) * (py - cy);
+  const d3 = (px - ax) * (cy - ay) - (cx - ax) * (py - ay);
+  const neg = d1 < 0 || d2 < 0 || d3 < 0;
+  const pos = d1 > 0 || d2 > 0 || d3 > 0;
+  return !(neg && pos);
+}
+
+// 返回命中的 drawable 下标（没点中返回 null）
+function dbounds(v) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (let k = 0; k < v.length; k += 2) {
+    if (v[k] < x0) x0 = v[k];
+    if (v[k] > x1) x1 = v[k];
+    if (v[k + 1] < y0) y0 = v[k + 1];
+    if (v[k + 1] > y1) y1 = v[k + 1];
+  }
+  return { x: x0, y: y0, width: x1 - x0, height: y1 - y0 };
+}
+
+function drawableAt(p) {
+  const im = current.internalModel, cm = im.coreModel;
+  const n = cm.getDrawableCount();
+  let bboxHit = null;
+  for (let i = n - 1; i >= 0; i--) {          // 渲染顺序从后往前 = 从上往下
+    if (cm.getDrawableOpacity(i) <= 0.01) continue;
+    const idx = cm.getDrawableVertexIndexCount(i) ? cm.getDrawableVertexIndices(i) : null;
+    if (!idx || !idx.length) continue;
+    const v = im.getDrawableVertices(i);       // 已按 pixelsPerUnit 换算到画布像素
+    const b = dbounds(v);
+    if (p.x < b.x || p.x > b.x + b.width || p.y < b.y || p.y > b.y + b.height) continue;
+    for (let k = 0; k < idx.length; k += 3) {
+      const a = idx[k] * 2, c = idx[k + 1] * 2, d = idx[k + 2] * 2;
+      if (inTriangle(p.x, p.y, v[a], v[a + 1], v[c], v[c + 1], v[d], v[d + 1])) return i;
+    }
+    if (bboxHit === null) bboxHit = i;        // 三角形没命中但包围盒命中，留作兜底
+  }
+  return bboxHit;
+}
+
+// 头/身/腿按点击位置在“角色竖向范围”里的比例划分
+function partByRatio(ratio) {
+  if (ratio < 0.25) return "头部";
+  if (ratio < 0.52) return "身体";
+  return "腿部";
+}
+
+// 以点击的横坐标为中心，取附近角色图层的上下范围（跳过铺满画面的背景/地面）
+let colCache = { model: null, key: "", box: null };
+function columnBox(cx) {
+  const im = current.internalModel, cm = im.coreModel;
+  const key = Math.round(cx / 300) + ":" + cm.getDrawableCount();
+  if (colCache.model === current && colCache.key === key) return colCache.box;
+  const canvasW = im.width, canvasH = im.height, canvasArea = canvasW * canvasH;
+  const tol = canvasW * 0.15;
+  let y0 = Infinity, y1 = -Infinity;
+  for (let i = 0, n = cm.getDrawableCount(); i < n; i++) {
+    if (cm.getDrawableOpacity(i) <= 0.01) continue;
+    if (!cm.getDrawableVertexIndexCount(i)) continue;
+    const b0 = dbounds(im.getDrawableVertices(i));
+    const x0 = Math.max(0, b0.x), y0i = Math.max(0, b0.y);
+    const x1 = Math.min(canvasW, b0.x + b0.width), y1i = Math.min(canvasH, b0.y + b0.height);
+    const w = x1 - x0, h = y1i - y0i;
+    if (w <= 0 || h <= 0) continue;
+    if (w > canvasW * 0.35) continue;                 // 横贯画面的背景/地面
+    if (w * h > canvasArea * 0.08) continue;          // 大块背景板
+    if (x1 < cx - tol || x0 > cx + tol) continue;     // 只看点击所在列
+    y0 = Math.min(y0, y0i); y1 = Math.max(y1, y1i);
+  }
+  const box = isFinite(y0) ? { y: y0, h: Math.max(1, y1 - y0) } : { y: 0, h: canvasH };
+  colCache = { model: current, key, box };
+  return box;
+}
+
+function pickMotionGroup(ratio, areaName) {
+  const defs = motionDefs(current);
+  const groups = Object.keys(defs).filter(g => Array.isArray(defs[g]) && defs[g].length);
+  const first = re => groups.find(g => re.test(g));
+  if (areaName) {
+    const byArea = groups.find(g => g.toLowerCase().includes(areaName.toLowerCase()));
+    if (byArea) return byArea;
+  }
+  if (ratio < 0.25) return first(/touch[_-]?(head|face)|head/i) || first(/touch|tap/i) || groups[0];
+  if (ratio < 0.52) return first(/touch[_-]?(body|bust|chest)|body/i) || first(/touch|tap/i) || groups[0];
+  return first(/touch[_-]?(drag|leg|foot)|drag/i) || first(/touch[_-]?special/i) || first(/touch|tap/i) || groups[0];
+}
+
+function sayHit(msg) { hitInfoEl.textContent = msg; }
+
+app.view.addEventListener("click", e => {
+  try {
+  if (!current) return;
+  if (!tgClick.checked) { sayHit("点击触发已关闭"); return; }
+  if (drag.moved) { sayHit("刚才是在拖动，不算点击"); return; }
+  if (currentKind === "spine") {
+    const anims = (current.spineData && current.spineData.animations) || [];
+    if (!anims.length) { sayHit("这个动态立绘没有可播的动画"); return; }
+    const a = anims[Math.floor(Math.random() * anims.length)];
+    try { current.state.setAnimation(0, a.name, true); } catch (err) { sayHit("动画播放失败：" + err.message); return; }
+    sayHit("动态立绘 → " + a.name);
+    return;
+  }
+  const p = toModelPoint(e.clientX, e.clientY);
+  const idx = drawableAt(p);
+  if (idx === null) { sayHit("点在模型外，没有触发"); return; }
+
+  // 少数模型确实写了 HitAreas，就优先用它的部位名
+  let areaName = "";
+  try {
+    const r = app.view.getBoundingClientRect();
+    const areas = current.hitTest(e.clientX - r.left, e.clientY - r.top) || [];
+    areaName = areas[0] || "";
+  } catch (err) {}
+
+  const box = columnBox(p.x);
+  const ratio = Math.min(1, Math.max(0, (p.y - box.y) / (box.h || 1)));
+  const part = partByRatio(ratio);
+  const group = pickMotionGroup(ratio, areaName);
+  if (!group) { sayHit("这个模型没有可播的动作"); return; }
+  const arr = motionDefs(current)[group];
+  const i = Math.floor(Math.random() * arr.length);
+  try { playMotion(current, group, i); } catch (err) { sayHit("动作播放失败：" + err.message); return; }
+  sayHit("命中：" + (areaName || part) + " → " + group);
+  } catch (err) {
+    sayHit("点击异常：" + (err && err.message ? err.message : err));
+  }
+});
+
+tgClick.addEventListener("change", () => {
+  sayHit(tgClick.checked ? "点击模型试一下：头/身/腿会分别触发" : "点击触发已关闭");
+});
+
+
+// ---------- 导出原图 ----------
+// 网页里右键“保存图片”存的是窗口大小的 WebGL 画布（约 758×955），
+// 而模型原始画布可能是 13500×8000，放大看自然糊。
+// 这里按模型画布尺寸重新渲染一次，直接输出接近原画的 PNG。
+const exportEl = document.getElementById("export");
+const exscaleEl = document.getElementById("exscale");
+const exbgEl = document.getElementById("exbg");
+const exmaxEl = document.getElementById("exmax");
+// 屏幕分辨率档位（按 16:9 标准分辨率算，不是画边长）
+const RES_TIERS = {
+  "3840": [3840, 2160],   // 4K UHD
+  "2560": [2560, 1440],   // 2K QHD
+  "1920": [1920, 1080]    // 1K FHD
+};
+const RES_LEGACY = { "4096": "3840", "2048": "2560", "1024": "1920" };   // 旧档位迁移
+
+// ----- 背景选择 -----
+// 动态皮肤多数没有自带背景，这里给一张碧蓝官方的通用背景垫在画布后面。
+// 背景用 CSS 画在 #stage 上，WebGL 画布本身是透明的，所以不会影响模型。
+const bgselEl = document.getElementById("bgsel");
+const stageEl = document.getElementById("stage");
+function applyBg() {
+  const v = bgselEl.value;
+  stageEl.style.backgroundImage = (v && v !== "grad") ? 'url("' + v + '")' : "";
+  try { localStorage.setItem("l2d_bg", v); } catch (e) {}
+}
+bgselEl.addEventListener("change", applyBg);
+try {
+  const saved = localStorage.getItem("l2d_bg");
+  if (saved !== null && Array.prototype.some.call(bgselEl.options, o => o.value === saved)) bgselEl.value = saved;
+} catch (e) {}
+applyBg();
+
+// 带背景导出的尺寸档位也记住
+try {
+  let m = localStorage.getItem("l2d_exmax");
+  if (m && RES_LEGACY[m]) { m = RES_LEGACY[m]; localStorage.setItem("l2d_exmax", m); }
+  if (m && Array.prototype.some.call(exmaxEl.options, o => o.value === m)) exmaxEl.value = m;
+} catch (e) {}
+exmaxEl.addEventListener("change", () => {
+  try { localStorage.setItem("l2d_exmax", exmaxEl.value); } catch (e) {}
+});
+
+// 导出用的底图（和页面同一张），需要 CORS 才能读像素进 canvas
+function loadBgImage(url) {
+  return new Promise((res, rej) => {
+    const im = new Image();
+    im.crossOrigin = "anonymous";
+    im.onload = () => res(im);
+    im.onerror = () => rej(new Error("背景图加载失败"));
+    im.src = url;
+  });
+}
+
+function bgColorAt(x, y, W, H, out) {
+  const R = Math.sqrt(Math.pow(Math.max(0.5 * W, 0.5 * W), 2) + Math.pow(Math.max(0.42 * H, 0.58 * H), 2));
+  const dx = x - 0.5 * W, dy = y - 0.42 * H;
+  const d = Math.sqrt(dx * dx + dy * dy) / R;
+  const c0 = [27, 39, 53], c1 = [13, 17, 23], c2 = [5, 7, 10];
+  let a, b, t;
+  if (d <= 0.62) { a = c0; b = c1; t = d / 0.62; }
+  else { a = c1; b = c2; t = Math.min(1, (d - 0.62) / 0.38); }
+  out[0] = a[0] + (b[0] - a[0]) * t;
+  out[1] = a[1] + (b[1] - a[1]) * t;
+  out[2] = a[2] + (b[2] - a[2]) * t;
+}
+
+// 导出文件名：中文舰船名-皮肤名（英文舰船名 - 英文皮肤名）
+function fileSafe(s) {
+  return (s || "").replace(/[\\/:*"<>|\r\n\t]/g, " ").replace(/\?/g, "？").replace(/\s+/g, " ").trim();
+}
+function exportBaseName() {
+  const n = NAMES[currentId];
+  if (!n) return fileSafe(currentId) || "model";
+  const cnPart = fileSafe(n[0] + "-" + (n[1] || "原皮") + (n[4] ? "-和谐" : ""));
+  const enPart = fileSafe([n[2], n[3]].filter(Boolean).join(" - "));
+  if (!enPart) return cnPart;
+  const room = 110 - cnPart.length - 2;      // 给括号和扩展名留位置，避免路径过长
+  if (room < 8) return cnPart;
+  return cnPart + "（" + enPart.slice(0, room) + "）";
+}
+
+async function exportPng() {
+  if (!current) { showErr("先在左侧选一个模型，再导出。"); return; }
+  const btn = exportEl;
+  btn.disabled = true;
+  const model = current;
+  const isSpine = currentKind === "spine";
+
+  // 底：勾了“带背景”时，优先用页面里选中的背景图，没有图就叠深色渐变
+  let bgMode = "none", bgImg = null;
+  if (exbgEl.checked) {
+    const v = bgselEl.value;
+    if (v && v !== "grad") {
+      try { bgImg = await loadBgImage(v); bgMode = "image"; } catch (e) { bgMode = "gradient"; }
+    } else if (v === "grad") bgMode = "gradient";
+  }
+
+  // 导出构图 = 预览视口：保持同样的宽高比、同样的模型缩放和位置，
+  // 不再按模型自带画布（很多是正方形、而且带大量空白）出图。
+  const vw = app.renderer.width, vh = app.renderer.height;
+  // 分辨率档位：按屏幕分辨率（16:9）算，保持预览宽高比，整张图放进该分辨率框内
+  // 例如 4K = 3840×2160；竖图会自动换成 2160×3840 的框，不会拉变形
+  const req = Number(exscaleEl.value) || 1;                                  // 原图 / 50% / 25%
+  const tier = (bgMode !== "none" && RES_TIERS[exmaxEl.value]) ? RES_TIERS[exmaxEl.value] : RES_TIERS["3840"];
+  const tw = Math.round(tier[0] * req), th = Math.round(tier[1] * req);
+  const boxLong = Math.max(tw, th), boxShort = Math.min(tw, th);
+  const k = (vw >= vh)
+    ? Math.min(boxLong / vw, boxShort / vh)
+    : Math.min(boxShort / vw, boxLong / vh);
+  const W = Math.max(1, Math.round(vw * k)), H = Math.max(1, Math.round(vh * k));
+  const fname = exportBaseName() + "_" + W + "x" + H + ".png";
+
+  // 选保存位置（Chrome/Edge 支持；不支持就走下载目录）
+  let handle = null;
+  try {
+    if (window.showSaveFilePicker && !location.search.includes("nosave")) {
+      handle = await window.showSaveFilePicker({
+        suggestedName: fname,
+        types: [{ description: "PNG 图片", accept: { "image/png": [".png"] } }]
+      });
+    }
+  } catch (e) {
+    if (e && e.name === "AbortError") { btn.disabled = false; return; }
+  }
+
+  const oldW = app.renderer.width, oldH = app.renderer.height;
+  const st = { x: model.x, y: model.y, s: model.scale.x, ax: isSpine ? 0 : model.anchor.x, ay: isSpine ? 0 : model.anchor.y };
+  statusEl.textContent = " · 导出中… " + W + "×" + H;
+  app.view.style.visibility = "hidden";   // 导出瞬间画布会变大，藏一下避免页面闪
+  let blob = null;
+  try {
+    app.renderer.resize(W, H);
+    // 按预览里的同一套变换放大 k 倍，模型与画幅的比例和页面完全一致
+    if (!isSpine) model.anchor.set(st.ax, st.ay);
+    model.scale.set(st.s * k);
+    model.x = st.x * k; model.y = st.y * k;
+    app.renderer.render(app.stage);
+
+    const gl = app.renderer.gl;
+    const px = new Uint8Array(W * H * 4);
+    gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, px);
+
+    const cvs = document.createElement("canvas");
+    cvs.width = W; cvs.height = H;
+    const ctx = cvs.getContext("2d");
+    // 有背景图就先铺满（cover），再读回来作为叠底
+    if (bgMode === "image") {
+      const sc = Math.max(W / bgImg.width, H / bgImg.height);
+      const dw = bgImg.width * sc, dh = bgImg.height * sc;
+      ctx.drawImage(bgImg, (W - dw) / 2, (H - dh) / 2, dw, dh);
+    }
+    const img = (bgMode === "image") ? ctx.getImageData(0, 0, W, H) : ctx.createImageData(W, H);
+    const dst = img.data;
+    const bg = [0, 0, 0];
+    for (let y = 0; y < H; y++) {
+      const srcRow = (H - 1 - y) * W * 4;
+      const dstRow = y * W * 4;
+      for (let x = 0; x < W; x++) {
+        const s = srcRow + x * 4, d = dstRow + x * 4;
+        const a = px[s + 3];
+        if (bgMode !== "none") {
+          if (bgMode === "image") { bg[0] = dst[d]; bg[1] = dst[d + 1]; bg[2] = dst[d + 2]; }
+          else bgColorAt(x, y, W, H, bg);
+          const k = 1 - a / 255;   // 画布是预乘 alpha，底色按剩余不透明度叠加
+          dst[d]     = px[s]     + bg[0] * k;
+          dst[d + 1] = px[s + 1] + bg[1] * k;
+          dst[d + 2] = px[s + 2] + bg[2] * k;
+          dst[d + 3] = 255;
+        } else if (a === 0) {
+          dst[d + 3] = 0;
+        } else if (a === 255) {
+          dst[d] = px[s]; dst[d + 1] = px[s + 1]; dst[d + 2] = px[s + 2]; dst[d + 3] = 255;
+        } else {
+          const k = 255 / a;       // 反预乘，避免半透明边缘发黑
+          dst[d]     = Math.min(255, px[s] * k);
+          dst[d + 1] = Math.min(255, px[s + 1] * k);
+          dst[d + 2] = Math.min(255, px[s + 2] * k);
+          dst[d + 3] = a;
+        }
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    blob = await new Promise(res => cvs.toBlob(res, "image/png"));
+  } catch (e) {
+    statusEl.textContent = " · 导出失败";
+    showErr("导出失败：" + (e && e.message ? e.message : e) +
+      "\n可把倍率调到 50% 或 25% 再试（当前 " + W + "×" + H + "）。");
+  } finally {
+    app.renderer.resize(oldW, oldH);
+    model.scale.set(st.s);
+    if (!isSpine) model.anchor.set(st.ax, st.ay);
+    model.x = st.x; model.y = st.y;
+    app.renderer.render(app.stage);
+    app.view.style.visibility = "";
+    btn.disabled = false;
+  }
+  if (!blob) return;
+  try {
+    if (handle) {
+      const w = await handle.createWritable();
+      await w.write(blob);
+      await w.close();
+    } else {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = fname;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    }
+    statusEl.textContent = " · 已导出 " + W + "×" + H;
+    showErr("");
+  } catch (e) {
+    showErr("写文件失败：" + (e && e.message ? e.message : e));
+  }
+}
+
+exportEl.onclick = exportPng;
+
+// ---------- 打包 ZIP 交给 l2d.su ----------
+// l2d.su 的“远程模型或目录”会把贴图路径强制改写成 .webp，而 GitHub 上的模型是 PNG，
+// 远程直链必然报“缺少依赖文件”。它的本地 ZIP 导入不做这个改写，实测能正常加载，
+// 所以这里把当前模型的 model3.json / moc3 / 贴图 / 物理 / 动作原样打成 ZIP。
+const toastEl = document.getElementById("toast");
+let toastTimer = null;
+function toast(html, isErr) {
+  toastEl.innerHTML = html;
+  toastEl.className = "show" + (isErr ? " err" : "");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toastEl.className = isErr ? "err" : ""; }, isErr ? 9000 : 12000);
+}
+
+// 收集 model3.json 里引用的所有相对文件
+function modelRefs(json) {
+  const fr = (json && json.FileReferences) || {};
+  const out = [];
+  const add = p => {
+    if (typeof p !== "string" || !p || /^https?:/i.test(p) || /^data:/i.test(p)) return;
+    const clean = p.replace(/^\.\//, "");
+    if (!out.includes(clean)) out.push(clean);
+  };
+  add(fr.Moc);
+  if (Array.isArray(fr.Textures)) fr.Textures.forEach(add);
+  ["Physics", "Pose", "DisplayInfo", "UserData"].forEach(k => add(fr[k]));
+  if (Array.isArray(fr.Expressions)) fr.Expressions.forEach(e => add(e && e.File));
+  if (fr.Motions && typeof fr.Motions === "object") {
+    Object.keys(fr.Motions).forEach(g => {
+      (fr.Motions[g] || []).forEach(m => add(m && m.File));
+    });
+  }
+  return out;
+}
+
+let CRC_TABLE = null;
+function crc32(u8) {
+  if (!CRC_TABLE) {
+    CRC_TABLE = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) {
+      let c = n;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      CRC_TABLE[n] = c >>> 0;
+    }
+  }
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < u8.length; i++) c = CRC_TABLE[(c ^ u8[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+
+// 最小 ZIP 写入器：store（不压缩）+ UTF-8 文件名。模型文件已经是压缩过的格式，再压意义不大。
+function zipStore(entries) {
+  const enc = new TextEncoder();
+  const now = new Date();
+  const dosTime = ((now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1)) & 0xFFFF;
+  const dosDate = (((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate()) & 0xFFFF;
+  const parts = [], central = [];
+  let offset = 0;
+  entries.forEach(e => {
+    const name = enc.encode(e.name);
+    const data = e.data;
+    const crc = crc32(data);
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034B50, true);
+    lh.setUint16(4, 20, true);
+    lh.setUint16(6, 0x0800, true);      // bit 11：文件名按 UTF-8
+    lh.setUint16(8, 0, true);           // store
+    lh.setUint16(10, dosTime, true);
+    lh.setUint16(12, dosDate, true);
+    lh.setUint32(14, crc, true);
+    lh.setUint32(18, data.length, true);
+    lh.setUint32(22, data.length, true);
+    lh.setUint16(26, name.length, true);
+    lh.setUint16(28, 0, true);
+    parts.push(new Uint8Array(lh.buffer), name, data);
+
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014B50, true);
+    ch.setUint16(4, 20, true);
+    ch.setUint16(6, 20, true);
+    ch.setUint16(8, 0x0800, true);
+    ch.setUint16(10, 0, true);
+    ch.setUint16(12, dosTime, true);
+    ch.setUint16(14, dosDate, true);
+    ch.setUint32(16, crc, true);
+    ch.setUint32(20, data.length, true);
+    ch.setUint32(24, data.length, true);
+    ch.setUint16(28, name.length, true);
+    ch.setUint16(30, 0, true);          // extra
+    ch.setUint16(32, 0, true);          // comment
+    ch.setUint16(34, 0, true);          // disk
+    ch.setUint16(36, 0, true);          // internal attrs
+    ch.setUint32(38, 0, true);          // external attrs
+    ch.setUint32(42, offset, true);
+    central.push(new Uint8Array(ch.buffer), name);
+
+    offset += 30 + name.length + data.length;
+  });
+  let cdSize = 0;
+  central.forEach(p => { cdSize += p.length; });
+  const eocd = new DataView(new ArrayBuffer(22));
+  eocd.setUint32(0, 0x06054B50, true);
+  eocd.setUint16(4, 0, true);
+  eocd.setUint16(6, 0, true);
+  eocd.setUint16(8, entries.length, true);
+  eocd.setUint16(10, entries.length, true);
+  eocd.setUint32(12, cdSize, true);
+  eocd.setUint32(16, offset, true);
+  eocd.setUint16(20, 0, true);
+  return new Blob(parts.concat(central, [new Uint8Array(eocd.buffer)]), { type: "application/zip" });
+}
+
+async function buildL2dZip() {
+  const btn = document.getElementById("tol2dsu");
+  if (currentKind === "spine") { showErr("这是 Spine 动态立绘，不是 Live2D 模型，无法打包成 l2d.su 的 ZIP。"); return; }
+  if (!current || !currentSrc) { showErr("先在左侧选一个模型，再打包给 l2d.su。"); return; }
+  const id = currentId, src = currentSrc;
+  const label = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = "打包中…";
+  showErr("");
+  // 同步打开，避免异步后被浏览器拦截弹窗
+  let win = null;
+  const openAfter = document.getElementById("l2dopen");
+  if (!openAfter || openAfter.checked) {
+    try { win = window.open("https://l2d.su/", "_l2dsu"); } catch (e) {}
+  }
+
+  try {
+    if (src.local) {
+      // 本地皮肤：直接用内嵌资源包拼 ZIP（贴图是 WebP，l2d.su 可直接读）
+      statusEl.textContent = " · 打包中：读取本地资源包";
+      const pack = await ensureLocalPack(id);
+      const enc = new TextEncoder();
+      const entries = [];
+      const texNames = (pack.textureNames || []).map(n => n.replace(/\.png$/i, ".webp"));
+      const m3 = {
+        Version: 3,
+        FileReferences: {
+          Moc: id + ".moc3",
+          Textures: texNames,
+          Motions: {},
+          Physics: pack.physics ? "physics3.json" : undefined,
+          DisplayInfo: pack.cdi ? id + ".cdi3.json" : undefined
+        },
+        Groups: pack.groups || []
+      };
+      const motions = await gunzipB64(pack.motionsGz);
+      for (const g of (pack.motionOrder || Object.keys(motions))) {
+        if (!motions[g]) continue;
+        const fn = "motions/" + g + ".motion3.json";
+        m3.FileReferences.Motions[g] = [{ File: fn }];
+        entries.push({ name: fn, data: enc.encode(JSON.stringify(motions[g])) });
+      }
+      if (!m3.FileReferences.Physics) delete m3.FileReferences.Physics;
+      if (!m3.FileReferences.DisplayInfo) delete m3.FileReferences.DisplayInfo;
+      entries.push({ name: id + ".model3.json", data: enc.encode(JSON.stringify(m3)) });
+      entries.push({ name: id + ".moc3", data: b64buf(pack.moc3) });
+      texNames.forEach((n, i) => entries.push({ name: n, data: b64buf(pack.textures[i]) }));
+      if (pack.physics) entries.push({ name: "physics3.json", data: enc.encode(JSON.stringify(pack.physics)) });
+      if (pack.cdi) entries.push({ name: id + ".cdi3.json", data: enc.encode(JSON.stringify(pack.cdi)) });
+
+      const blob = zipStore(entries);
+      const fname = exportBaseName() + "_l2d.su.zip";
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = fname;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+      const mb = (blob.size / 1048576).toFixed(1);
+      statusEl.textContent = " · 已打包 " + entries.length + " 个文件 / " + mb + " MB";
+      toast("已生成 <b>" + fname + "</b>（" + mb + " MB，" + entries.length + " 个文件）<br>把它从下载栏拖到 l2d.su 页面即可预览；也可以在 l2d.su 点「选择文件」。" +
+            (win ? "" : "<br><a href=\"https://l2d.su/\" target=\"_blank\" rel=\"noopener\">点此打开 l2d.su</a>"));
+      return;
+    }
+    const m3url = src.raw + id + "/" + id + ".model3.json";
+    statusEl.textContent = " · 打包中：读取 model3.json";
+    const r0 = await fetch(m3url, { cache: "force-cache" });
+    if (!r0.ok) throw new Error("model3.json HTTP " + r0.status);
+    const m3buf = new Uint8Array(await r0.arrayBuffer());
+    const json = JSON.parse(new TextDecoder().decode(m3buf));
+    const refs = modelRefs(json);
+    if (!refs.length) throw new Error("model3.json 里没有可打包的文件引用");
+
+    const entries = [{ name: id + ".model3.json", data: m3buf }];
+    const missing = [];
+    let done = 0;
+    const queue = refs.slice();
+    const worker = async () => {
+      while (queue.length) {
+        const rel = queue.shift();
+        try {
+          const u = absUrl(src, id, rel);
+          const ctl = new AbortController();
+          const timer = setTimeout(() => ctl.abort(), 60000);
+          const r = await fetch(u, { cache: "force-cache", signal: ctl.signal });
+          clearTimeout(timer);
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          entries.push({ name: rel, data: new Uint8Array(await r.arrayBuffer()) });
+        } catch (e) {
+          missing.push(rel + "（" + (e && e.message ? e.message : e) + "）");
+        }
+        done++;
+        statusEl.textContent = " · 打包中 " + done + "/" + refs.length;
+      }
+    };
+    await Promise.all([worker(), worker(), worker(), worker()]);
+
+    const critical = missing.filter(m => /\.moc3/i.test(m));
+    if (critical.length) throw new Error("缺少模型主体：\n" + critical.join("\n"));
+    if (missing.length) console.warn("ZIP 缺失文件：", missing);
+
+    const blob = zipStore(entries);
+    const fname = exportBaseName() + "_l2d.su.zip";
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = fname;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+
+    const mb = (blob.size / 1048576).toFixed(1);
+    statusEl.textContent = " · 已打包 " + entries.length + " 个文件 / " + mb + " MB";
+    toast("已生成 <b>" + fname.replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</b>（" + mb + " MB，" +
+          entries.length + " 个文件）<br>把它从下载栏拖到 l2d.su 页面即可预览；也可以在 l2d.su 点「选择文件」。" +
+          (win ? "" : "<br><a href=\"https://l2d.su/\" target=\"_blank\" rel=\"noopener\">点此打开 l2d.su</a>") +
+          (missing.length ? "<br>有 " + missing.length + " 个非主体文件没取到，详情见控制台（多半不影响显示）。" : ""));
+  } catch (e) {
+    statusEl.textContent = " · 打包失败";
+    const msg = (e && e.message ? e.message : String(e)).replace(/</g, "&lt;");
+    toast("打包失败：" + msg, true);
+    showErr("打包失败：" + (e && e.message ? e.message : e));
+  } finally {
+    btn.disabled = false;
+    btn.textContent = label;
+  }
+}
+document.getElementById("tol2dsu").onclick = buildL2dZip;
+
+// 首次打开：只渲染目录，不自动载入任何模型；只有带 ?m=xxx 才直接打开指定模型
+renderList();
+const qs = new URLSearchParams(location.search);
+if (qs.get("m")) {
+  select(qs.get("m"), Number(qs.get("src") || 0));
+} else {
+  emptyEl.hidden = false;
+  nameEl.textContent = "未选择模型";
+  statusEl.textContent = "";
+}
+syncList(true);
+
+app.view.addEventListener("wheel", e => {
+  if (current) { e.preventDefault(); const s = current.scale.x * (e.deltaY > 0 ? 0.94 : 1.06); current.scale.set(Math.max(0.05, Math.min(6, s))); }
+}, { passive: false });
+</script>
+</body>
+</html>
+

@@ -1,0 +1,22 @@
+# 运行文件（体积大 / 第三方 / 版权受限，不入库）
+# Runtime files that are large, third-party, or copyrighted — not committed.
+
+# 本地解包资源包（游戏美术资源，自己生成）
+models_local/
+spines_local/
+*.pack.js
+
+# Spine 4.3 运行时（用 tools/fetch-spine-webgl.ps1 现取）
+spine-webgl-4.3.min.js
+
+# 解包工作区
+_work/
+dl/
+live2d_out/
+spine_out/
+
+# 备份与临时文件
+*.zip
+*.log
+Thumbs.db
+.DS_Store

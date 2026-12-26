@@ -1,0 +1,470 @@
+碧蓝航线 皮肤预览 — 第三方资源与模型来源清单
+========================================================================
+生成日期：2026-11-22（2026-12-27 追加至 2026-12-24 批次；本地新皮累计 22 个）
+项目目录：C:\Users\Administrator\Doubao\chats\2026-11-22\new-chat-1\碧蓝航线L2D预览
+入口文件：index.html
+用途：记录本项目使用的 GitHub 分享内容、其他网站资源、地址、数量与版权/使用边界，供恢复和审计。
+
+一、结论速览
+------------------------------------------------------------------------
+1. 模型：共 293 个（271 个日服库模型 + 8 个本地 Live2D + 14 个本地动态立绘）。
+   - 主库：bungaku-moe/AzurLaneLive2D（271 个，LFS 贴图/moc3）
+   - 备库：Eikanya/Live2d-model（263 个，普通文件，主库缺目录时自动回退）
+   - 其中 8 个只在主库有：Leigensibao_2、shuixinghao_2、sailimiye_2、
+     ailunsamuna_3、beianpudunII_2、haiyinlixi_2、nengdai_3、weiyan_4。
+   - 本地 Live2D（8 个，均由游戏客户端 AssetBundles/live2d/ 解包，资源在
+     models_local/<名字>/<名字>.pack.js，不属于 GitHub 模型库）：
+       nabulesi_3 那不勒斯「误入纯白迷途」  2026-11-19（11-24 客户端更新后重打，102 动作）
+       moluotuofu_2 莫洛托夫「水上微醺」    2026-11-24（99 动作）
+       kongxiang_2 空想「怦然心动！」       2026-12-17（100 动作）
+       nuomandi_2 诺曼底「今夜，由谁征服？」 2026-12-17（103 动作）
+       aerbien_5 阿尔比恩「生涩的游戏时光」 2026-12-17（131 动作）
+       makesi_2 马克斯·殷麦曼「宝藏与守护之龙」 2026-12-24（115 动作）
+       aersasi_4 阿尔萨斯「受缚的幻梦」     2026-12-24（87 动作）
+       waerpalaisuo_3 瓦尔帕莱索「独享偏爱」 2026-12-24（109 动作）
+   - 本地动态立绘（14 个，由客户端 AssetBundles/spinepainting/ 解包，
+     资源在 spines_local/<名字>/<名字>.pack.js，也不属于 GitHub 模型库）：
+       Spine 3.8.99：banerwei_4 伴尔维、xinaoerliang_3 新奥尔良（2026-11-19）、
+                     keliaopeitela_3 克利奥佩特拉（2026-11-24）
+       Spine 4.3.23（2026-12-03 起）：daiduo_3 黛朵、daofeng_8 岛风（12-03）；
+                     yuekechengii_5 约克城II、kongxiang_3 空想、shengnvzhende_4 圣女贞德、
+                     qiaozhilaige_2 乔治·莱格（12-17）；fage_3 法戈、dengken_2 邓肯、
+                     gaoliang_2 高梁、aersasi_5 阿尔萨斯、baofengyu_2 暴风雨（12-24）
+2. 名称/上线日期：Pelom777/AzurLaneData 与 AzurLaneTools/AzurLaneData。
+3. 背景：JforPlay/data_for_toy 的 bg 目录，当前 17 张图片背景；
+   背景下拉共 19 项，另外 2 项是本地“深色渐变（默认）”和“无（透明）”。
+4. 运行时：PixiJS 6.5.10、pixi-live2d-display 0.4.0、Live2D Cubism Core 5.1
+   （官方 CDN 不可达时回退 4.2）；动态立绘另用 pixi-spine 3.8（本地
+   pixi-spine-3.8.umd.js）。均为网页运行时，不是模型素材。
+   注：客户端 Spine 贴图为预乘 Alpha，图集页已补 pma: true；页面创建 BaseTexture 时
+   也强制 alphaMode=PMA，避免 Pixi 二次预乘把眼睑/眉尾/嘴周阴影压黑。
+   注：动态立绘 3.8 用 pixi-spine-3.8.umd.js，4.3.23 用本地 spine-webgl-4.3.min.js
+   （@esotericsoftware/spine-webgl 4.3.17 iife），WebGL 离屏渲染后作为 PIXI 纹理呈现。
+5. 非 GitHub 的模型分享站：本项目未使用；l2d.su 只作为在线预览/导入目标，
+   未从它下载模型，也没有由本项目上传模型。
+6. 本机网络：raw.githubusercontent.com 被解析到 0.0.0.0，不能直连；
+   GitHub raw 统一经 gh-proxy.com 代理，LFS 文件走 media.githubusercontent.com。
+
+二、GitHub 模型库
+------------------------------------------------------------------------
+1. bungaku-moe/AzurLaneLive2D
+   仓库地址：https://github.com/bungaku-moe/AzurLaneLive2D
+   用途：271 个日服模型的 .model3.json、.moc3、贴图、动作、物理、表情。
+   目录：Live2D/<模型文件夹>/
+   普通文件读取前缀：
+   https://gh-proxy.com/https://raw.githubusercontent.com/bungaku-moe/AzurLaneLive2D/main/Live2D/
+   LFS 文件读取前缀：
+   https://media.githubusercontent.com/media/bungaku-moe/AzurLaneLive2D/main/Live2D/
+   说明：仓库提供的是游戏 Live2D 运行时资源和部分可编辑工程文件；
+   模型版权属于游戏权利方，仓库未授予商用/再分发授权。
+   参考：https://github.com/bungaku-moe/AzurLaneLive2D
+
+2. Eikanya/Live2d-model
+   仓库地址：https://github.com/Eikanya/Live2d-model
+   用途：263 个普通文件模型，作为主库缺目录/缺文件时的回退。
+   分支：master；碧蓝目录：碧蓝航线 Azue Lane/Azue Lane(JP)
+   读取前缀：
+   https://gh-proxy.com/https://raw.githubusercontent.com/Eikanya/Live2d-model/master/
+   说明：作者自述为个人收集、一般提取自游戏，提醒注意 LICENSE、请勿商用。
+   参考：https://github.com/Eikanya/Live2d-model
+
+3. 只在新库存在的 8 个模型（旧库没有对应目录）
+   Leigensibao_2、shuixinghao_2、sailimiye_2、ailunsamuna_3、
+   beianpudunII_2、haiyinlixi_2、nengdai_3、weiyan_4
+
+三、GitHub 数据与背景
+------------------------------------------------------------------------
+1. Pelom777/AzurLaneData
+   仓库地址：https://github.com/Pelom777/AzurLaneData
+   用途：skin.json 提供皮肤中文名、英文名、上线日期等名称数据。
+   使用方式：构建阶段读取后内嵌进 index.html，运行时不再请求该仓库。
+   说明：仓库为碧蓝航线数据站的数据/资产仓库；游戏数据版权归原权利方。
+   参考：https://github.com/Pelom777/AzurLaneData
+
+2. AzurLaneTools/AzurLaneData
+   仓库地址：https://github.com/AzurLaneTools/AzurLaneData
+   用途：CN/EN ShareCfg 数据，补舰船英文名和皮肤英文名。
+   使用方式：构建阶段读取后内嵌进 index.html，运行时不再请求该仓库。
+   参考：https://github.com/AzurLaneTools/AzurLaneData
+
+3. JforPlay/data_for_toy
+   仓库地址：https://github.com/JforPlay/data_for_toy
+   用途：碧蓝航线通用背景图（bg/*.webp），给没有自带背景的动态皮肤垫图。
+   读取前缀：
+   https://gh-proxy.com/https://raw.githubusercontent.com/JforPlay/data_for_toy/main/bg/
+   当前使用的 17 张背景文件：
+   港口：
+   - bg_port_niuyue.webp
+   - bg_port_buleisite.webp
+   - bg_port_dakaer.webp
+   - bg_port_zhibuluotuo.webp
+   中式：
+   - bg_church_cn.webp
+   - bg_village_in.webp
+   - bg_village_out.webp
+   日式：
+   - bg_church_jp.webp
+   - bg_amahara_1.webp
+   - bg_story_room.webp
+   - bg_story_tiancheng7.webp
+   海岛 / 度假：
+   - bg_summerisland_map.webp
+   - bg_villaisland_1.webp
+   - bg_villaisland_2.webp
+   夜海 / 星海：
+   - bg_night.webp
+   - bg_battle_night.webp
+   - bg_starsea_core_1.webp
+   版权说明：仓库 README 注明所有素材版权归 Manjuu、Xiamen Yongshi、
+   Yostar、X.D. Global 等原权利方所有，仓库仅用于非商业同人项目。
+
+四、运行时库、CDN 与网站
+------------------------------------------------------------------------
+资源             版本       地址 / 说明
+PixiJS           6.5.10     https://cdn.jsdelivr.net/npm/pixi.js@6.5.10/dist/browser/pixi.min.js
+                            GitHub: https://github.com/pixijs/pixijs
+                            授权: MIT
+pixi-live2d-display 0.4.0   https://cdn.jsdelivr.net/npm/pixi-live2d-display@0.4.0/dist/cubism4.min.js
+                            GitHub: https://github.com/guansss/pixi-live2d-display
+                            授权: MIT
+Live2D Cubism Core 5.1      https://cubism.live2d.com/sdk-web/cubismcore/live2dcubismcore.min.js
+                            官方 Web SDK 运行时；授权见 Live2D 专有软件许可
+Live2D Cubism Core 4.2 回退 https://cdn.jsdelivr.net/npm/live2dcubismcore@1.0.1/live2dcubismcore.min.js
+                            仅在官方 5.1 CDN 不可达时加载
+l2d.su                      https://l2d.su/
+                            第三方在线 Live2D 预览站，作为功能参考和 ZIP 导入目标；
+                            本项目不上传模型，用户手动导入的 ZIP 只留在本机/该网站会话
+gh-proxy                    https://gh-proxy.com/
+                            GitHub raw 加速代理；项目地址：https://github.com/hunshcn/gh-proxy
+                            授权: MIT（代理项目本身）；公共实例可能限流，必要时自行部署
+jsDelivr                    https://cdn.jsdelivr.net/
+                            运行时 JS CDN，只加载库文件，不包含模型素材
+media.githubusercontent.com  https://media.githubusercontent.com/
+                            GitHub LFS 媒体文件域名，只用于主库贴图/moc3
+
+五、其他网站搜索到的免费分享模型 / 内容
+------------------------------------------------------------------------
+- 模型：无。本项目没有从非 GitHub 的模型分享网站下载、转存或再分发任何
+  .moc3、贴图、动作或 model3.json。
+- 本地模型包：`models_local/nabulesi_3/nabulesi_3.pack.js`、
+  `models_local/moluotuofu_2/moluotuofu_2.pack.js` 由游戏客户端本地
+  解包生成，不是从模型分享站下载；删除后对应模型无法载入。
+- 本地动态立绘包：`spines_local/banerwei_4/banerwei_4.pack.js`、
+  `spines_local/xinaoerliang_3/xinaoerliang_3.pack.js`、
+  `spines_local/keliaopeitela_3/keliaopeitela_3.pack.js`
+  `spinepainting/`，不是从模型分享站下载；删掉后对应动态皮无法载入。
+- l2d.su：只作为在线预览/导入目标，不是模型素材来源；本项目不向它上传文件。
+- jsDelivr、cubism.live2d.com：只提供运行时 JavaScript，不是模型分享站。
+- 如果以后新增非 GitHub 来源，请在本节追加：名称、作者/站点、页面地址、
+  实际下载地址、授权方式、加入日期，避免只写“网上找的”。
+
+六、版权与使用边界
+------------------------------------------------------------------------
+1. 碧蓝航线模型、贴图、背景、名称数据的版权归 Manjuu、Xiamen Yongshi、
+   Yostar、X.D. Global 等原权利方；社区仓库只是提取/整理，不等于授权商用。
+2. 本项目仅用于个人本地欣赏、学习和界面功能验证；不要商用、不要二次分发、
+   不要把模型或背景重新打包上传到公开网盘/模型站。
+3. Live2D Cubism Core 是专有软件，使用时遵守 Live2D 的 SDK/发布许可；
+   个人或小规模非商业使用通常免费，商业发布按其 SDK Release License 执行。
+4. 页面运行时不上传模型；导出 PNG、打包 ZIP 都只写本地文件。
+5. 若公开分享本页面，建议只分享 index.html/代码与说明，不附带模型素材。
+
+七、全量模型清单（276 个，含本地 Live2D 与动态立绘）
+------------------------------------------------------------------------
+以下清单来自 models.json，并追加本地模型；Live2D 名称/日期内嵌在 index.html，
+动态立绘在 index.html 的 SPINE_MODELS / NAMES / RELEASE 中登记。
+  1. abeikelongbi_3
+  2. abeikelongbi_3_hx
+  3. adaerbote_2
+  4. adaerbote_3
+  5. aerbien_3
+  6. aersasi_2
+  7. aersasi_3
+  8. aidang_2
+  9. aierdeliqi_4
+ 10. aierdeliqi_5
+ 11. aijier_2
+ 12. aijier_3
+ 13. aijier_3_hx
+ 14. aijier_4
+ 15. ailunsamuna_2
+ 16. ailunsamuna_2_hx
+ 17. ailunsamuna_3
+ 18. aimierbeierding_2
+ 19. aimierbeierding_3
+ 20. aimierbeierding_3_hx
+ 21. aimudeng_2
+ 22. aimudeng_2_hx
+ 23. aisaikesi_4
+ 24. ankeleiqi_2
+ 25. ankeleiqi_2_hx
+ 26. ankeleiqi_3
+ 27. ankeleiqi_4
+ 28. anninvwang_2
+ 29. antu_2
+ 30. aogusite_4
+ 31. baerdimo_5
+ 32. baerdimo_6
+ 33. baifeng_2
+ 34. baifeng_3
+ 35. bailong_3
+ 36. baiyanjuren_4
+ 37. banerwei_3
+ 38. banrenma_2
+ 39. beianpudunII_2
+ 40. beierfasite_2
+ 41. beikaluolaina_2
+ 42. beikaluolaina_2_hx
+ 43. beilaosenlin_2
+ 44. benningdun_2
+ 45. biaoqiang
+ 46. biaoqiang_3
+ 47. bisimai_2
+ 48. bisimai_2_hx
+ 49. bisimai_4
+ 50. bola_2
+ 51. boyixi_2
+ 52. bulaimodun_2
+ 53. bulaimodun_4
+ 54. bulaimodun_4_hx
+ 55. bulaimodun_5
+ 56. buleisite_2
+ 57. buleisite_3
+ 58. bunao_3
+ 59. chaijun_3
+ 60. chaijun_4
+ 61. chaijun_4_hx
+ 62. chaijun_5
+ 63. chaijun_6
+ 64. chicheng_5
+ 65. chuixue_3
+ 66. chuyue_2
+ 67. dafeng_2
+ 68. dafeng_2_hx
+ 69. dafeng_3
+ 70. dafeng_4
+ 71. dafeng_6
+ 72. dafeng_7
+ 73. daofeng_4
+ 74. daofeng_5
+ 75. daofeng_5_hx
+ 76. dewenjun_2
+ 77. deyizhi_3
+ 78. dujiaoshou_4
+ 79. dujiaoshou_6
+ 80. dulianglai_2
+ 81. dunkeerke_2
+ 82. edu_3
+ 83. edu_3_hx
+ 84. edu_4
+ 85. feiteliedadi_3
+ 86. feiteliedadi_4
+ 87. feiteliekaer_3
+ 88. feiteliekaer_4
+ 89. fengyun_4
+ 90. fulici_2
+ 91. gangyishawa_3
+ 92. gaoxiong_7
+ 93. geliqiya_2
+ 94. genaisennao_2
+ 95. gezi_2
+ 96. guandao_2
+ 97. guandao_3
+ 98. guanghui_7
+ 99. guanghui_9
+100. guangrong_3
+101. hailunna_4
+102. haiyinlixi_2
+103. heitaizi_2
+104. hemin_2
+105. hemin_3
+106. huangjiafangzhou_3
+107. huonululu_3
+108. huonululu_5
+109. jialisuoniye_3
+110. jialisuoniye_3_hx
+111. jialisuoniye_4
+112. jian_3
+113. jianwu_2
+114. jianye_2
+115. jianye_2_hx
+116. jianye_3
+117. jianye_4
+118. jiluofu_3
+119. jinjiang_2
+120. jinluhao_2
+121. jinluhao_3
+122. jinshi_2
+123. jiuyun_2
+124. junhe_4
+125. junhe_5
+126. junzhu_5
+127. kalangshitade_2
+128. kalvbudisi_2
+129. kebensi_2
+130. kelaimengsuo_2
+131. kelifulan_3
+132. kelifulan_8
+133. kewei_4
+134. kewei_6
+135. kubo_2
+136. kuersike_2
+137. lafei
+138. lafei_4
+139. lafeier_2
+140. lafeiII_3
+141. Leigensibao_2
+142. liekexingdunII_2
+143. lingbo
+144. lingbo_10
+145. linuo_3
+146. linuo_3_hx
+147. lisailiu_2
+148. lisailiu_3
+149. longfeng_2
+150. longfeng_2_hx
+151. longwu_2
+152. luoen_4
+153. luoma_2
+154. lupuleixite_2
+155. luyijiushi_2
+156. luyijiushi_4
+157. lvzuofu_2
+158. maliluosi_3_doa
+159. masaina_2
+160. meikelunbao_2
+161. meiyinci_3
+162. mingji_2
+163. mingshi
+164. mojiaduoer_2
+165. mojiaduoer_3
+166. mojiaduoer_4
+167. nabulesi_2
+168. naximofu_2
+169. nengdai_2
+170. nengdai_3
+171. ninghai_4
+172. ougen_5
+173. ougen_6
+174. ougen_6_hx
+175. ougen_8
+176. ouruola_4
+177. pinghai_4
+178. pinghai_6
+179. pizibao_2
+180. pulimaosi_3
+181. qianjian_2
+182. qianwei_2
+183. qibolin_2
+184. qiershazhi_2
+185. qisheng_2
+186. qiye_10
+187. qiye_7
+188. qiye_7_hx
+189. qiye_9
+190. rangbaer_3
+191. rangbaer_4
+192. rangbaer_5
+193. sailimiye_2
+194. sebao_2
+195. shengluyisi_2
+196. shengluyisi_2_hx
+197. shengluyisi_3
+198. shengluyisi_4
+199. shengluyisi_5
+200. shi_2
+201. shi_3
+202. shitelasai_2
+203. shuixinghao_2
+204. sipeibojue_5
+205. sitelasibao_2
+206. sitelasibao_2_hx
+207. siwanshi_3
+208. suweiaitongmeng_2
+209. suweiaitongmeng_3
+210. taiyuan_2
+211. telafaerjia_2
+212. tiancheng_3
+213. tiancheng_cv_2
+214. tiancheng_cv_3
+215. tianlangxing_3
+216. tianlangxing_5
+217. tierbici_2
+218. u2501_2
+219. weineituo_2
+220. weixi_2
+221. weiyan_2
+222. weiyan_4
+223. weiyan_4_hx
+224. weiyan_6
+225. weizhang_3
+226. wuerlixi_2
+227. wuerlixi_3
+228. wuqi_2
+229. wuqi_3
+230. wuqi_3_hx
+231. wuzang_3
+232. wuzang_4
+233. xiafei_4
+234. xianghe_2
+235. xingdengbao_2
+236. xingdengbao_3
+237. xinnong_3
+238. xinnong_3_hx
+239. xinnong_4
+240. xinnong_5
+241. xinnong_6
+242. xinzexi_3
+243. xinzexi_5
+244. xixuegui_4
+245. xuefeng
+246. xuefeng_3
+247. xukufu_2
+248. xukufu_3
+249. xukufu_3_hx
+250. yanusi_3
+251. yanusi_7
+252. yibei_3
+253. yichui_2
+254. yilishabai_6
+255. yingrui_3
+256. yingxianzuo_3
+257. yuanchou_3
+258. yuekechengII_3
+259. yunxian_2
+260. yunxian_3
+261. z13_2
+262. Z23
+263. z23_hx
+264. Z46_2
+265. Z46_3
+266. z46_4
+267. zengkehaijunshangjiang_2
+268. zhala_2
+269. zhangwu_2
+270. zhaohe_3
+271. zhenzhuhao_2
+272. nabulesi_3（本地 Live2D，资源在 models_local/nabulesi_3/）
+273. banerwei_4（本地动态立绘，Spine 3.8，资源在 spines_local/banerwei_4/）
+274. xinaoerliang_3（本地动态立绘，Spine 3.8，资源在 spines_local/xinaoerliang_3/）
+275. moluotuofu_2（本地 Live2D，2026-11-24，资源在 models_local/moluotuofu_2/）
+276. keliaopeitela_3（本地动态立绘，2026-11-24，资源在 spines_local/keliaopeitela_3/）
+277. kongxiang_2（本地 Live2D，2026-12-17，资源在 models_local/kongxiang_2/）
+278. nuomandi_2（本地 Live2D，2026-12-17，资源在 models_local/nuomandi_2/）
+279. aerbien_5（本地 Live2D，2026-12-17，资源在 models_local/aerbien_5/）
+280. makesi_2（本地 Live2D，2026-12-24，资源在 models_local/makesi_2/）
+281. aersasi_4（本地 Live2D，2026-12-24，资源在 models_local/aersasi_4/）
+282. waerpalaisuo_3（本地 Live2D，2026-12-24，资源在 models_local/waerpalaisuo_3/）
+283. daiduo_3（本地动态立绘，Spine 4.3.23，2026-12-03，资源在 spines_local/daiduo_3/）
+284. daofeng_8（本地动态立绘，Spine 4.3.23，2026-12-03，资源在 spines_local/daofeng_8/）
+285. yuekechengii_5（本地动态立绘，Spine 4.3.23，2026-12-17，资源在 spines_local/yuekechengii_5/）
+286. kongxiang_3（本地动态立绘，Spine 4.3.23，2026-12-17，资源在 spines_local/kongxiang_3/）
+287. shengnvzhende_4（本地动态立绘，Spine 4.3.23，2026-12-17，资源在 spines_local/shengnvzhende_4/）
+288. qiaozhilaige_2（本地动态立绘，Spine 4.3.23，2026-12-17，资源在 spines_local/qiaozhilaige_2/）
+289. fage_3（本地动态立绘，Spine 4.3.23，2026-12-24，资源在 spines_local/fage_3/）
+290. dengken_2（本地动态立绘，Spine 4.3.23，2026-12-24，资源在 spines_local/dengken_2/）
+291. gaoliang_2（本地动态立绘，Spine 4.3.23，2026-12-24，资源在 spines_local/gaoliang_2/）
+292. aersasi_5（本地动态立绘，Spine 4.3.23，2026-12-24，资源在 spines_local/aersasi_5/）
+293. baofengyu_2（本地动态立绘，Spine 4.3.23，2026-12-24，资源在 spines_local/baofengyu_2/）
+
+
