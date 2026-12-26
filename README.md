@@ -1,5 +1,7 @@
 # 碧蓝航线 皮肤预览 / AzurLane Skin Preview
 
+[![Language](https://img.shields.io/badge/language-HTML%20%7C%20Python%20%7C%20PowerShell-2b7489)](index.html) [![Spine](https://img.shields.io/badge/Spine-3.8%20%7C%204.3-blueviolet)](#动态立绘spine按版本分流) [![License](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
+
 一个**纯本地、单页**的碧蓝航线皮肤预览器：双击 `index.html` 就能看 **Live2D** 和**动态立绘（Spine）**，不用装引擎、不用连游戏。支持搜索、动作/参数/部件面板、PNG 导出、打包 ZIP 交给 [l2d.su](https://l2d.su)。
 
 A single-file, offline viewer for Azur Lane skins: **Live2D** and **Spine dynamic paintings**, no engine install, no game client needed. Search, motions/parameters/parts panels, PNG export, and ZIP export for l2d.su.
