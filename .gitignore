@@ -6,7 +6,8 @@ models_local/
 spines_local/
 *.pack.js
 
-# Spine 4.3 运行时（用 tools/fetch-spine-webgl.ps1 现取）
+# Spine 运行时（用 fetch-runtimes.ps1 现取）
+pixi-spine-3.8.umd.js
 spine-webgl-4.3.min.js
 
 # 解包工作区

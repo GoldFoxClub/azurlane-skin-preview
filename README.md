@@ -34,8 +34,8 @@ A single-file, offline viewer for Azur Lane skins: **Live2D** and **Spine dynami
 git clone https://github.com/GoldFoxClub/azurlane-skin-preview.git
 cd azurlane-skin-preview
 
-# 1) 取 Spine 4.3 运行时（仓库不附带）
-pwsh -File fetch-spine-webgl.ps1
+# 1) 取两个 Spine 运行时（仓库不附带：pixi-spine 3.8 + spine-webgl 4.3）
+pwsh -File fetch-runtimes.ps1
 
 # 2) 打开
 start index.html        # 或直接双击
@@ -72,6 +72,7 @@ python build_spine_pack.py --src _work/spine_out --out spines_local daiduo_3 fag
 | `mojiaduoer_4` 只有一层纯色 | 该模型 1543 个绘制层，`pixi-live2d-display` 0.4 的遮罩/合批处理不了，属渲染器限制，不是缺文件。 |
 | Spine 4.3 画面碎/黑边 | 4.3 的 `TextureAtlas` 不再接 textureLoader、`drawImages` 只画 Region 漏 Mesh、Canvas2D 三角渲染只有约 1 fps——这几条死路都试过，必须走 `spine-webgl`。 |
 | 脸/眼睑发黑 | 客户端 Spine 贴图本身是预乘 Alpha，图集必须补 `pma: true`，页面创建 BaseTexture 时也强制 `alphaMode=PMA`；`SPINE_STRAIGHT_ALPHA` 用于个例反例。 |
+| 打开页面就报 `PIXI.spine` / `spine is not defined` | 没跑 `fetch-runtimes.ps1`，两个本地运行时缺失；动态立绘会加载失败，Live2D 不受影响。 |
 | `file://` 下取不到在线模型 | 浏览器禁止 `file://` 页面 fetch 本地文件，远程模型走网络没问题；本地模型走 `.pack.js` 注入全局变量，所以能离线。若你把页面放到子目录，注意脚本路径。 |
 | 资源包很大 | 单个 Live2D 包 16–35 MB，Spine 包 2.5–13 MB（贴图 WebP + base64 膨胀约 33%）。仓库不收录，自己生成时注意磁盘。 |
 | 少数皮肤客户端里没有 | `shengluyisi_g`（改造皮，无立绘）、`kasaer_2`、`qishibaoluo_2` 在客户端找不到对应资源，未收录。 |
@@ -79,7 +80,7 @@ python build_spine_pack.py --src _work/spine_out --out spines_local daiduo_3 fag
 
 ### 版权与资源政策 / Assets policy
 
-- 本仓库**不含**任何游戏美术资源，也不含第三方运行时（`spine-webgl` 由脚本从 npm/unpkg 现取，`pixi-spine`、Cubism Core 走 CDN）。
+- 本仓库**不含**任何游戏美术资源，也不含第三方运行时（`pixi-spine-3.8.umd.js`、`spine-webgl-4.3.min.js` 由 `fetch-runtimes.ps1` 从 npm/CDN 现取，PixiJS、Cubism Core、pixi-live2d-display 走 CDN）。
 - 模型版权属于游戏权利方。本项目仅供个人本地欣赏，**不要商用、不要二次分发**，也不要把解包资源再传到公开仓库。
 - 社区库本身也没有授予商用/再分发许可，只是提供便于研究的文件组织方式。
 
@@ -113,7 +114,7 @@ python build_spine_pack.py --src _work/spine_out --out spines_local daiduo_3 fag
 ```powershell
 git clone https://github.com/GoldFoxClub/azurlane-skin-preview.git
 cd azurlane-skin-preview
-pwsh -File fetch-spine-webgl.ps1   # the runtime is not vendored
+pwsh -File fetch-runtimes.ps1   # two Spine runtimes are not vendored
 start index.html
 ```
 
@@ -152,7 +153,7 @@ Then add the name to `NAMES`, `RELEASE` and `LOCAL_MODELS`/`SPINE_MODELS` in `in
 
 ### Assets policy
 
-This repository contains **no game art** and **no vendored third-party runtime**. `spine-webgl` is fetched by script, `pixi-spine` and Cubism Core come from CDNs. Model copyright belongs to the game's rights holders: personal local viewing only, no commercial use, no redistribution — and please don't re-upload unpacked assets to public repos.
+This repository contains **no game art** and **no vendored third-party runtime**. `pixi-spine-3.8.umd.js` and `spine-webgl-4.3.min.js` are downloaded by script, PixiJS / Cubism Core / pixi-live2d-display come from CDNs. Model copyright belongs to the game's rights holders: personal local viewing only, no commercial use, no redistribution — and please don't re-upload unpacked assets to public repos.
 
 ### Credits
 
